@@ -16,6 +16,36 @@ const ALLOWED_ORIGINS = new Set([
   "https://suryani-s-qa-portfolio.vercel.app",
 ]);
 
+const PREVIEW_ORIGIN_PATTERN = /^https:\/\/suryani-s-qa-portfolio(?:-[a-z0-9-]+)?\.vercel\.app$/;
+
+const isAllowedOrigin = (origin: string) =>
+  ALLOWED_ORIGINS.has(origin) || PREVIEW_ORIGIN_PATTERN.test(origin);
+
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX = 5;
+const requestLog = new Map<string, number[]>();
+
+export const resetRateLimit = () => {
+  requestLog.clear();
+};
+
+const isRateLimited = (ip: string, now = Date.now()) => {
+  const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  const recent = (requestLog.get(ip) ?? []).filter((ts) => ts > cutoff);
+  if (recent.length >= RATE_LIMIT_MAX) {
+    requestLog.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  requestLog.set(ip, recent);
+  return false;
+};
+
+const getClientIp = (request: Request) => {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
+};
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -28,7 +58,7 @@ export default async function handler(request: Request): Promise<Response> {
   }
 
   const origin = request.headers.get("origin");
-  if (origin && !ALLOWED_ORIGINS.has(origin)) {
+  if (origin && !isAllowedOrigin(origin)) {
     return json({ ok: false, error: "forbidden_origin" }, 403);
   }
 
@@ -59,6 +89,10 @@ export default async function handler(request: Request): Promise<Response> {
     message.length > 2000
   ) {
     return json({ ok: false, error: "invalid_payload" }, 400);
+  }
+
+  if (isRateLimited(getClientIp(request))) {
+    return json({ ok: false, error: "rate_limited" }, 429);
   }
 
   const apiKey = process.env.RESEND_API_KEY;

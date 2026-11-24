@@ -3,7 +3,6 @@ import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -20,8 +19,6 @@ const CaseStudy = lazy(() => import("./pages/CaseStudy"));
 const HowITest = lazy(() => import("./pages/HowITest"));
 const BugHunter = lazy(() => import("./pages/BugHunter"));
 const ApiConsole = lazy(() => import("./pages/ApiConsole"));
-
-const queryClient = new QueryClient();
 
 const AnalyticsTracker = () => {
   const location = useLocation();
@@ -44,13 +41,14 @@ const RouteFallback = () => (
 
 const App = () => (
   <MotionConfig reducedMotion="user">
-    <QueryClientProvider client={queryClient}>
     <ThemeProvider>
       <LanguageProvider>
         <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
+        <BrowserRouter
+          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        >
           <ScrollToTop />
           <CustomCursor />
           <AnalyticsTracker />
@@ -75,7 +73,6 @@ const App = () => (
         </TooltipProvider>
       </LanguageProvider>
     </ThemeProvider>
-  </QueryClientProvider>
   </MotionConfig>
 );
 

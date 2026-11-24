@@ -39,9 +39,14 @@ const Projects = () => {
   const { t } = useLanguage();
 
   usePageMeta({
-    title: "Projects & Testing Evidence | Suryani Lestari",
-    description:
-      "Case studies, testing scope, sanitized bug reports, and audit results for HMS, Marketing System, PPIC, OrangeHRM, and this portfolio.",
+    title: t(
+      "Proyek & Bukti Pengujian | Suryani Lestari",
+      "Projects & Testing Evidence | Suryani Lestari"
+    ),
+    description: t(
+      "Studi kasus, ruang lingkup pengujian, laporan bug yang disamarkan, dan hasil audit untuk HMS, Marketing System, PPIC, OrangeHRM, serta portofolio ini.",
+      "Case studies, testing scope, sanitized bug reports, and audit results for HMS, Marketing System, PPIC, OrangeHRM, and this portfolio."
+    ),
     path: "/projects",
   });
 

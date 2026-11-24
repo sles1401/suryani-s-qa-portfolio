@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import handler from "./contact";
+import handler, { resetRateLimit } from "./contact";
 
 const VALID_ORIGIN = "https://suryani-lestari.my.id";
 
@@ -31,6 +31,7 @@ describe("api/contact handler", () => {
   const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
+    resetRateLimit();
     process.env.RESEND_API_KEY = "re_test_key";
     process.env.CONTACT_TO_EMAIL = "owner@example.com";
     process.env.CONTACT_FROM_EMAIL = "noreply@example.com";
@@ -120,5 +121,34 @@ describe("api/contact handler", () => {
     const sentBody = JSON.parse((init as RequestInit).body as string);
     expect(sentBody.subject).toBe("[Portfolio] Hello Injected");
     expect(sentBody.reply_to).toBe(validBody.email);
+  });
+
+  it("allows Vercel preview deployment origins", async () => {
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify({ id: "email_preview" }), { status: 200 })
+    );
+
+    const res = await handler(
+      makeRequest(validBody, {
+        origin: "https://suryani-s-qa-portfolio-git-feat-suryani.vercel.app",
+      })
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+  });
+
+  it("returns 429 rate_limited after exceeding 5 requests from the same IP", async () => {
+    vi.mocked(globalThis.fetch).mockImplementation(async () =>
+      new Response(JSON.stringify({ id: "email_ok" }), { status: 200 })
+    );
+
+    for (let i = 0; i < 5; i += 1) {
+      const okRes = await handler(makeRequest(validBody));
+      expect(okRes.status).toBe(200);
+    }
+
+    const blockedRes = await handler(makeRequest(validBody));
+    expect(blockedRes.status).toBe(429);
+    expect(await blockedRes.json()).toEqual({ ok: false, error: "rate_limited" });
   });
 });

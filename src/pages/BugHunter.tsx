@@ -106,9 +106,14 @@ const BugHunter = () => {
   const [active, setActive] = useState<Defect | null>(null);
 
   usePageMeta({
-    title: "Bug Hunter — Interactive QA Challenge | Suryani Lestari",
-    description:
-      "An interactive bug-hunting challenge: inspect the mock app, find the planted defects, and log them like a QA engineer.",
+    title: t(
+      "Bug Hunter — Tantangan QA Interaktif | Suryani Lestari",
+      "Bug Hunter — Interactive QA Challenge | Suryani Lestari"
+    ),
+    description: t(
+      "Tantangan berburu bug interaktif: periksa aplikasi tiruan, temukan defect yang ditanam, dan catat layaknya QA engineer.",
+      "An interactive bug-hunting challenge: inspect the mock app, find the planted defects, and log them like a QA engineer."
+    ),
     path: "/bug-hunter",
   });
 

@@ -34,9 +34,14 @@ const Home = () => {
   const photoOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.35]);
 
   usePageMeta({
-    title: "Suryani Lestari | QA Engineer — Manual & Automation Testing",
-    description:
-      "Junior QA Engineer with manual and automated testing experience using Playwright (Java & JavaScript) and Postman. Explore projects, sanitized testing evidence, and QA documentation.",
+    title: t(
+      "Suryani Lestari | QA Engineer — Pengujian Manual & Otomasi",
+      "Suryani Lestari | QA Engineer — Manual & Automation Testing"
+    ),
+    description: t(
+      "QA Engineer dengan pengalaman pengujian manual dan otomatis menggunakan Playwright (Java & JavaScript) serta Postman. Jelajahi proyek, bukti pengujian yang disamarkan, dan dokumentasi QA.",
+      "Junior QA Engineer with manual and automated testing experience using Playwright (Java & JavaScript) and Postman. Explore projects, sanitized testing evidence, and QA documentation."
+    ),
     path: "/",
   });
 

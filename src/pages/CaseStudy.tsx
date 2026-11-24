@@ -23,11 +23,20 @@ const CaseStudy = () => {
 
   usePageMeta({
     title: study
-      ? `${study.project} — Case Study | Suryani Lestari`
-      : "Case Study Not Found | Suryani Lestari",
+      ? t(
+          `${study.project} — Studi Kasus | Suryani Lestari`,
+          `${study.project} — Case Study | Suryani Lestari`
+        )
+      : t(
+          "Studi Kasus Tidak Ditemukan | Suryani Lestari",
+          "Case Study Not Found | Suryani Lestari"
+        ),
     description: study
       ? t(study.summary.id, study.summary.en)
-      : "The requested case study could not be found.",
+      : t(
+          "Studi kasus yang diminta tidak dapat ditemukan.",
+          "The requested case study could not be found."
+        ),
     path: `/projects/${slug ?? ""}`,
   });
 

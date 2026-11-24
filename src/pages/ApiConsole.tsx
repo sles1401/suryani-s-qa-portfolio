@@ -62,9 +62,14 @@ const ApiConsole = () => {
   const [sending, setSending] = useState(false);
 
   usePageMeta({
-    title: "Mini API Console — Simulated API Testing | Suryani Lestari",
-    description:
-      "A simulated API console for practicing request methods, headers, payloads, and status codes — no network calls.",
+    title: t(
+      "Mini API Console — Simulasi Pengujian API | Suryani Lestari",
+      "Mini API Console — Simulated API Testing | Suryani Lestari"
+    ),
+    description: t(
+      "Konsol API simulasi untuk berlatih metode request, header, payload, dan status code tanpa memanggil jaringan.",
+      "A simulated API console for practicing request methods, headers, payloads, and status codes — no network calls."
+    ),
     path: "/api-console",
   });
 

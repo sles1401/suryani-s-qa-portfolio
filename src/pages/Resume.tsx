@@ -19,9 +19,14 @@ const Resume = () => {
   const { t } = useLanguage();
 
   usePageMeta({
-    title: "Resume & Experience | Suryani Lestari",
-    description:
-      "Experience and education timeline, core QA skills, and the latest CV download for Suryani Lestari.",
+    title: t(
+      "Resume & Pengalaman | Suryani Lestari",
+      "Resume & Experience | Suryani Lestari"
+    ),
+    description: t(
+      "Linimasa pengalaman dan pendidikan, keahlian utama QA, serta unduhan CV terbaru Suryani Lestari.",
+      "Experience and education timeline, core QA skills, and the latest CV download for Suryani Lestari."
+    ),
     path: "/resume",
   });
 

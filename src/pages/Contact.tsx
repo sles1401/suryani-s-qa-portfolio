@@ -9,6 +9,7 @@ import PageLayout from "@/components/layout/PageLayout";
 import SectionHeader from "@/components/ui/section-header";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageMeta } from "@/hooks/use-page-meta";
+import { EMAIL } from "@/lib/links";
 import {
   validateContact,
   submitContactMessage,
@@ -20,9 +21,14 @@ const Contact = () => {
   const { t } = useLanguage();
 
   usePageMeta({
-    title: "Contact | Suryani Lestari",
-    description:
-      "Get in touch with Suryani Lestari for QA roles, collaborations, or questions.",
+    title: t(
+      "Kontak | Suryani Lestari",
+      "Contact | Suryani Lestari"
+    ),
+    description: t(
+      "Hubungi Suryani Lestari untuk peluang kerja QA, kolaborasi, atau pertanyaan.",
+      "Get in touch with Suryani Lestari for QA roles, collaborations, or questions."
+    ),
     path: "/contact",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -131,7 +137,7 @@ const Contact = () => {
 
               <div className="space-y-6">
                 <a 
-                  href="mailto:suryanilestari123@gmail.com"
+                  href={`mailto:${EMAIL}`}
                   className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-primary/30 transition-colors group"
                 >
                   <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center group-hover:bg-primary/10 transition-colors">
@@ -139,7 +145,7 @@ const Contact = () => {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm text-muted-foreground">Email</p>
-                    <p className="font-medium text-foreground break-all">suryanilestari123@gmail.com</p>
+                    <p className="font-medium text-foreground break-all">{EMAIL}</p>
                   </div>
                 </a>
 

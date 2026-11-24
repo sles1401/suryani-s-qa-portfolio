@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ExternalLink, FileText, Github, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -61,7 +62,7 @@ const FeaturedProjects = () => {
       cta: t("Lihat Sanitized Sample Bug Report", "View Sanitized Sample Bug Report"),
       href: "#sanitized-evidence",
       internalHref: true,
-      repoHref: "#sanitized-evidence",
+      repoHref: "/projects/hauling-management-system",
       repoCta: t("Detail Study Case", "Case Study Details"),
       repoInternalHref: true,
     },
@@ -198,19 +199,29 @@ const FeaturedProjects = () => {
               </Button>
               {p.repoHref && (
                 <Button asChild variant="ghost" className="mt-2 w-full">
-                  <a
-                    href={p.repoHref}
-                    target={p.repoInternalHref ? undefined : "_blank"}
-                    rel={p.repoInternalHref ? undefined : "noopener noreferrer"}
-                    aria-label={`${p.repoCta} — ${p.title}`}
-                  >
-                    {p.repoInternalHref ? (
+                  {p.repoHref.startsWith("/") ? (
+                    <Link
+                      to={p.repoHref}
+                      aria-label={`${p.repoCta} — ${p.title}`}
+                    >
                       <FileText className="mr-2 h-4 w-4" />
-                    ) : (
-                      <Github className="mr-2 h-4 w-4" />
-                    )}
-                    {p.repoCta}
-                  </a>
+                      {p.repoCta}
+                    </Link>
+                  ) : (
+                    <a
+                      href={p.repoHref}
+                      target={p.repoInternalHref ? undefined : "_blank"}
+                      rel={p.repoInternalHref ? undefined : "noopener noreferrer"}
+                      aria-label={`${p.repoCta} — ${p.title}`}
+                    >
+                      {p.repoInternalHref ? (
+                        <FileText className="mr-2 h-4 w-4" />
+                      ) : (
+                        <Github className="mr-2 h-4 w-4" />
+                      )}
+                      {p.repoCta}
+                    </a>
+                  )}
                 </Button>
               )}
               </div>
