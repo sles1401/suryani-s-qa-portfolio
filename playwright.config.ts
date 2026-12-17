@@ -71,7 +71,7 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_SKIP_WEBSERVER
     ? undefined
     : {
-        command: `bun run dev --port ${PORT} --strictPort`,
+        command: `npm run dev -- --port ${PORT} --strictPort`,
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

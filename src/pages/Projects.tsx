@@ -115,6 +115,111 @@ const Projects = () => {
       links: [],
     },
     {
+      name: "E-Recruitment",
+      nda: true,
+      centralized: false,
+      external: false,
+      role: t("QA Engineer", "QA Engineer"),
+      scope: t(
+        "Sistem rekrutmen digital: publikasi lowongan, pendaftaran kandidat, tahapan seleksi, dan penjadwalan wawancara.",
+        "Digital recruitment system: job postings, candidate applications, selection stages, and interview scheduling."
+      ),
+      proves: t(
+        "Validasi alur transisi status kandidat, hak akses antar-peran, dan skenario negatif pada pengisian form serta unggah berkas.",
+        "Validation of candidate status-transition flows, role-based access, and negative scenarios on form inputs and file uploads."
+      ),
+      approach: [
+        t("Desain test case fungsional & negatif untuk alur rekrutmen", "Functional & negative test-case design for recruitment flows"),
+        t("Pengujian transisi status kandidat & hak akses role", "Candidate status-transition & role-permission testing"),
+        t("Regression checklist tiap rilis", "Per-release regression checklist"),
+      ],
+      links: [],
+    },
+    {
+      name: "E-Fuel",
+      nda: true,
+      centralized: false,
+      external: false,
+      role: t("QA Engineer", "QA Engineer"),
+      scope: t(
+        "Sistem pencatatan pengisian, distribusi, dan pemakaian bahan bakar unit operasional serta pemantauan stok BBM.",
+        "System for recording fuel refills, distribution, operational unit consumption, and fuel stock monitoring."
+      ),
+      proves: t(
+        "Akurasi perhitungan volume dan pemakaian bahan bakar serta pencegahan selisih atau duplikasi transaksi.",
+        "Accuracy of fuel volume and consumption calculations, preventing transaction discrepancies or duplicates."
+      ),
+      approach: [
+        t("Test case perhitungan, boundary value analysis (BVA), dan skenario negatif", "Test cases for calculations, boundary value analysis (BVA), and negative scenarios"),
+        t("Verifikasi konsistensi data transaksi & stok BBM", "Fuel transaction & stock data-consistency verification"),
+        t("Regression checklist tiap rilis", "Per-release regression checklist"),
+      ],
+      links: [],
+    },
+    {
+      name: "Sawit — Palm Oil Management System",
+      nda: true,
+      centralized: false,
+      external: false,
+      role: t("QA Engineer", "QA Engineer"),
+      scope: t(
+        "Sistem operasional perkebunan sawit: master data blok/unit, pencatatan panen & timbangan, serta laporan produksi.",
+        "Palm oil plantation operations system: block/unit master data, harvest & weighbridge records, and production reports."
+      ),
+      proves: t(
+        "Validasi perhitungan tonase panen dan konsistensi data antara pencatatan lapangan dan laporan rekap.",
+        "Validation of harvest tonnage calculations and data consistency between field records and summary reports."
+      ),
+      approach: [
+        t("Test case fungsional, boundary tonase/tanggal, dan skenario negatif", "Functional, tonnage/date boundary, and negative test cases"),
+        t("Validasi konsistensi data master, transaksi panen, dan laporan", "Consistency validation across master data, harvest transactions, and reports"),
+        t("Regression checklist tiap rilis", "Per-release regression checklist"),
+      ],
+      links: [],
+    },
+    {
+      name: "Project Management System",
+      nda: true,
+      centralized: false,
+      external: false,
+      role: t("QA Engineer", "QA Engineer"),
+      scope: t(
+        "Aplikasi manajemen proyek: pengelolaan proyek, pembagian task, pelacakan progres, tenggat waktu, dan kolaborasi tim.",
+        "Project management app: project setup, task assignment, progress tracking, deadlines, and team collaboration."
+      ),
+      proves: t(
+        "Ketepatan alur status task, validasi tenggat waktu, filter data, dan kontrol akses antar-peran anggota tim.",
+        "Accuracy of task status workflows, deadline validation, data filtering, and role-based access control."
+      ),
+      approach: [
+        t("Pengujian alur kerja (workflow) & transisi status task", "Workflow & task state-transition testing"),
+        t("Validasi hak akses peran & skenario negatif form", "Role-permission validation & negative form scenarios"),
+        t("Regression checklist tiap rilis", "Per-release regression checklist"),
+      ],
+      links: [],
+    },
+    {
+      name: "Stock Management System",
+      nda: true,
+      centralized: false,
+      external: true,
+      role: t("QA Engineer", "QA Engineer"),
+      scope: t(
+        "Proyek eksternal untuk pengelolaan stok barang: pencatatan stok masuk/keluar, penyesuaian stok, dan laporan saldo inventaris.",
+        "External project for inventory control: inbound/outbound stock recording, stock adjustments, and inventory balance reports."
+      ),
+      proves: t(
+        "Akurasi perhitungan mutasi stok, validasi batas stok minimum/negatif, dan konsistensi saldo inventaris.",
+        "Accuracy of stock movement calculations, minimum/negative stock boundary validation, and inventory balance consistency."
+      ),
+      approach: [
+        t("Test case perhitungan mutasi stok, BVA, dan skenario negatif", "Stock-movement calculation, BVA, and negative test cases"),
+        t("Pelaporan bug dengan langkah reproduksi jelas & bukti uji", "Bug reporting with clear reproduction steps & test evidence"),
+        t("Regression checklist setelah perbaikan", "Post-fix regression checklist"),
+      ],
+      links: [],
+    },
+    {
       name: "QA Tech Hub",
       nda: false,
       centralized: false,
@@ -281,7 +386,9 @@ const Projects = () => {
                   {p.nda && (
                     <Badge variant="outline" className="gap-1 border-border text-muted-foreground">
                       <Lock className="h-3 w-3" />
-                      {t("Proyek Internal — NDA", "Internal Project — NDA")}
+                      {p.external
+                        ? t("Proyek Eksternal — NDA", "External Project — NDA")
+                        : t("Proyek Internal — NDA", "Internal Project — NDA")}
                     </Badge>
                   )}
                   {p.centralized && (

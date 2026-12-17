@@ -31,7 +31,7 @@ const RecruiterSnapshot = () => {
       icon: Layers,
       label: t("Konteks", "Context"),
       value: t("Aplikasi web internal", "Internal web applications"),
-      detail: "Hauling, Marketing, PPIC",
+      detail: "Hauling, Marketing, PPIC, E-Fuel, E-Recruitment, Sawit & Stock",
     },
     {
       icon: MapPin,
