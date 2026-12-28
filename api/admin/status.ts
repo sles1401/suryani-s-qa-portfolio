@@ -144,8 +144,8 @@ export default async function handler(request: Request): Promise<Response> {
       return json({ ok: false, error: "invalid_mode" }, 400);
     }
 
-    const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
-    const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+    const redisUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+    const redisToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
     if (!redisUrl || !redisToken) {
       return json({ ok: false, error: "storage_not_configured" }, 503);
     }
