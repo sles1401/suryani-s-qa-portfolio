@@ -18,3 +18,4 @@ export const LIVE_TEST_CASE_SHEET_URL =
 // QA Tech Hub / productivity web
 export const QA_HUB_URL = "https://hms-qa-hub-pro.vercel.app/";
 export const QA_HUB_REPO_URL = "https://github.com/sles1401/hms-qa-hub-pro";
+export const PORTFOLIO_CI_URL = "https://github.com/sles1401/suryani-s-qa-portfolio/actions";

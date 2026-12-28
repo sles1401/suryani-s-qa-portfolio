@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Mail, Linkedin, Github, MapPin } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { EMAIL, GITHUB_URL, LINKEDIN_URL } from "@/lib/links";
+import { EMAIL, GITHUB_URL, LINKEDIN_URL, PORTFOLIO_CI_URL } from "@/lib/links";
 import { trackEvent } from "@/lib/analytics";
 
 const Footer = () => {
@@ -104,7 +104,12 @@ const Footer = () => {
 
         {/* QA status line */}
         <div className="mt-8 pt-6 border-t border-border/50 flex justify-center">
-          <div className="inline-flex items-center gap-2.5 text-xs font-mono text-muted-foreground tracking-wide">
+          <a
+            href={PORTFOLIO_CI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2.5 text-xs font-mono text-muted-foreground tracking-wide hover:text-primary transition-colors"
+          >
             <span className="status-dot inline-block h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
             <span>
               {t(
@@ -112,7 +117,7 @@ const Footer = () => {
                 "Audit: 0 critical axe violations · Lighthouse & bundle budgets in CI"
               )}
             </span>
-          </div>
+          </a>
         </div>
       </div>
     </footer>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Bug, ChevronDown, Download, Menu, Terminal, X } from "lucide-react";
+import { Bug, ChevronDown, Download, Menu, Search, Terminal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,6 +14,7 @@ import LiveClock from "@/components/LiveClock";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CV_URL } from "@/lib/links";
 import { trackEvent } from "@/lib/analytics";
+import { OPEN_COMMAND_PALETTE_EVENT } from "@/components/CommandPalette";
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -97,6 +98,16 @@ const Header = () => {
 
           {/* Preferences + Mobile menu button */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
+              aria-label={t("Buka navigasi cepat (Ctrl+K)", "Open quick navigation (Ctrl+K)")}
+              title="Ctrl+K"
+            >
+              <Search className="h-4 w-4" />
+            </Button>
             <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
               <a
                 href={CV_URL}

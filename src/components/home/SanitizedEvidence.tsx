@@ -1,12 +1,26 @@
-import { ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { Expand, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ScrollReveal, ScrollRevealGroup, ScrollRevealItem } from "@/components/ScrollReveal";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import evidenceDashboard from "@/assets/evidence-dashboard.jpg";
 import evidenceBugReport from "@/assets/evidence-bugreport.jpg";
 import evidenceRegression from "@/assets/evidence-regression.jpg";
 
 const SanitizedEvidence = () => {
   const { t } = useLanguage();
+  const [selected, setSelected] = useState<{
+    image: string;
+    title: string;
+    alt: string;
+    caption: string;
+  } | null>(null);
 
   const items = [
     {
@@ -76,14 +90,25 @@ const SanitizedEvidence = () => {
               key={item.title}
               className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-card"
             >
-              <img
-                src={item.image}
-                alt={item.alt}
-                loading="lazy"
-                width={1024}
-                height={640}
-                className="aspect-[16/10] w-full border-b border-border object-cover"
-              />
+              <button
+                type="button"
+                onClick={() => setSelected(item)}
+                aria-label={t(`Perbesar ${item.title}`, `Enlarge ${item.title}`)}
+                className="group relative block w-full overflow-hidden border-b border-border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <img
+                  src={item.image}
+                  alt={item.alt}
+                  loading="lazy"
+                  width={1024}
+                  height={640}
+                  className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm">
+                  <Expand aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
+                  {t("Perbesar", "Zoom")}
+                </span>
+              </button>
               <div className="flex flex-1 flex-col p-6">
                 <h3 className="font-display text-base font-semibold text-foreground">
                   {item.title}
@@ -96,6 +121,26 @@ const SanitizedEvidence = () => {
           ))}
         </ScrollRevealGroup>
       </div>
+
+      <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent className="max-w-4xl">
+          {selected && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{selected.title}</DialogTitle>
+                <DialogDescription>{selected.caption}</DialogDescription>
+              </DialogHeader>
+              <div className="overflow-hidden rounded-lg border border-border bg-muted/30">
+                <img
+                  src={selected.image}
+                  alt={selected.alt}
+                  className="max-h-[70vh] w-full object-contain"
+                />
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 };

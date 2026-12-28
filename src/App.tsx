@@ -9,6 +9,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import ScrollToTop from "./components/ScrollToTop";
 import CustomCursor from "./components/CustomCursor";
+import CommandPalette from "./components/CommandPalette";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 
@@ -51,6 +52,7 @@ const App = () => (
         >
           <ScrollToTop />
           <CustomCursor />
+          <CommandPalette />
           <AnalyticsTracker />
           <Suspense fallback={<RouteFallback />}>
             <Routes>

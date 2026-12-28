@@ -1,11 +1,14 @@
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
   BookOpen,
   Bug,
+  Calculator,
   CheckCircle2,
   ClipboardList,
   Code2,
+  Copy,
   Database,
   FileSearch,
   PencilRuler,
@@ -15,14 +18,92 @@ import {
   Terminal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
 import PageLayout from "@/components/layout/PageLayout";
 import SectionHeader from "@/components/ui/section-header";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { QA_HUB_REPO_URL, TEST_CASE_DOCS_REPO_URL } from "@/lib/links";
 
+const PLAYWRIGHT_SNIPPETS = {
+  java: `// Sanitized Page Object Model — Playwright (Java + TestNG)
+public class HaulingFormPage {
+  private final Page page;
+
+  public HaulingFormPage(Page page) {
+    this.page = page;
+  }
+
+  public void submitTrip(String unitCode, double tonnage) {
+    page.getByLabel("Unit").selectOption(unitCode);
+    page.getByLabel("Tonnage").fill(String.valueOf(tonnage));
+    page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Save")).click();
+  }
+}
+
+@Test
+void rejectsZeroTonnageOnBoundary() {
+  haulingPage.submitTrip("UNIT-01", 0);
+  assertThat(page.getByRole(AriaRole.ALERT))
+      .containsText("Tonnage must be greater than 0");
+}`,
+  js: `// Sanitized Page Object Model — Playwright (JavaScript)
+export class HaulingFormPage {
+  constructor(page) {
+    this.page = page;
+  }
+
+  async submitTrip(unitCode, tonnage) {
+    await this.page.getByLabel("Unit").selectOption(unitCode);
+    await this.page.getByLabel("Tonnage").fill(String(tonnage));
+    await this.page.getByRole("button", { name: "Save" }).click();
+  }
+}
+
+test("rejects zero tonnage on boundary", async ({ page }) => {
+  const hauling = new HaulingFormPage(page);
+  await hauling.submitTrip("UNIT-01", 0);
+  await expect(page.getByRole("alert")).toContainText("Tonnage must be greater than 0");
+});`,
+};
+
 const HowITest = () => {
   const { t } = useLanguage();
+  const { toast } = useToast();
+  const [fieldName, setFieldName] = useState("Tonase (ton)");
+  const [minVal, setMinVal] = useState(1);
+  const [maxVal, setMaxVal] = useState(50);
+  const [snippetLang, setSnippetLang] = useState<"java" | "js">("java");
+
+  const bvaCases = useMemo(() => {
+    const low = Number.isFinite(minVal) ? minVal : 1;
+    const high = Number.isFinite(maxVal) && maxVal > low ? maxVal : low + 10;
+    const mid = Math.round((low + high) / 2);
+    return [
+      { id: "BVA-01", partition: t("Di bawah minimum (Invalid)", "Below minimum (Invalid)"), value: low - 1, expected: t("Ditolak", "Reject"), valid: false },
+      { id: "BVA-02", partition: t("Batas minimum (Valid)", "Minimum boundary (Valid)"), value: low, expected: t("Diterima", "Accept"), valid: true },
+      { id: "BVA-03", partition: t("Nilai tengah (Valid)", "Nominal inside (Valid)"), value: mid, expected: t("Diterima", "Accept"), valid: true },
+      { id: "BVA-04", partition: t("Batas maksimum (Valid)", "Maximum boundary (Valid)"), value: high, expected: t("Diterima", "Accept"), valid: true },
+      { id: "BVA-05", partition: t("Di atas maksimum (Invalid)", "Above maximum (Invalid)"), value: high + 1, expected: t("Ditolak", "Reject"), valid: false },
+    ];
+  }, [minVal, maxVal, t]);
+
+  const copySnippet = async () => {
+    try {
+      await navigator.clipboard.writeText(PLAYWRIGHT_SNIPPETS[snippetLang]);
+      toast({
+        title: t("Snippet disalin", "Snippet copied"),
+        description: snippetLang === "java" ? "Playwright (Java)" : "Playwright (JavaScript)",
+      });
+    } catch {
+      toast({
+        title: t("Gagal menyalin", "Copy failed"),
+        description: t("Salin langsung dari blok kode.", "Copy directly from the code block."),
+      });
+    }
+  };
 
   usePageMeta({
     title: t(
@@ -438,6 +519,146 @@ const HowITest = () => {
                 {t("Lihat proyek & bukti", "View projects & evidence")}
               </Link>
             </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive BVA Calculator & Playwright POM Snippet */}
+      <section className="border-b border-border/50 py-16">
+        <div className="container mx-auto px-6 lg:px-8">
+          <div className="grid gap-8 lg:grid-cols-2">
+            {/* BVA & EP Calculator */}
+            <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-card">
+              <div className="mb-4 flex items-center gap-2 text-primary">
+                <Calculator aria-hidden="true" className="h-5 w-5" />
+                <h2 className="font-display text-xl font-semibold text-foreground">
+                  {t("Kalkulator BVA & EP", "BVA & EP Calculator")}
+                </h2>
+              </div>
+              <p className="mb-5 text-sm text-muted-foreground">
+                {t(
+                  "Masukkan batas nilai minimum dan maksimum untuk menghasilkan skenario uji batas (Boundary Value Analysis) secara instan.",
+                  "Enter minimum and maximum bounds to generate Boundary Value Analysis test scenarios on the fly."
+                )}
+              </p>
+              <div className="mb-5 grid gap-3 sm:grid-cols-3">
+                <div>
+                  <Label htmlFor="bva-field" className="text-xs">
+                    {t("Nama Field", "Field Name")}
+                  </Label>
+                  <Input
+                    id="bva-field"
+                    value={fieldName}
+                    onChange={(e) => setFieldName(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="bva-min" className="text-xs">
+                    {t("Minimum", "Minimum")}
+                  </Label>
+                  <Input
+                    id="bva-min"
+                    type="number"
+                    value={minVal}
+                    onChange={(e) => setMinVal(Number(e.target.value))}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="bva-max" className="text-xs">
+                    {t("Maksimum", "Maximum")}
+                  </Label>
+                  <Input
+                    id="bva-max"
+                    type="number"
+                    value={maxVal}
+                    onChange={(e) => setMaxVal(Number(e.target.value))}
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+              <div className="overflow-x-auto rounded-lg border border-border/60">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-muted/50 text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-2 font-mono">ID</th>
+                      <th className="px-3 py-2">{t("Partisi", "Partition")}</th>
+                      <th className="px-3 py-2">{fieldName || t("Nilai", "Value")}</th>
+                      <th className="px-3 py-2">{t("Hasil", "Expected")}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/50">
+                    {bvaCases.map((c) => (
+                      <tr key={c.id}>
+                        <td className="px-3 py-2 font-mono text-primary">{c.id}</td>
+                        <td className="px-3 py-2 text-muted-foreground">{c.partition}</td>
+                        <td className="px-3 py-2 font-mono font-semibold text-foreground tabular-nums">{c.value}</td>
+                        <td className="px-3 py-2">
+                          <span
+                            className={`inline-block rounded-full px-2 py-0.5 font-medium ${
+                              c.valid
+                                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                : "bg-destructive/15 text-destructive-text"
+                            }`}
+                          >
+                            {c.expected}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Sanitized Playwright POM Snippet */}
+            <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-card">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-primary">
+                  <Code2 aria-hidden="true" className="h-5 w-5" />
+                  <h2 className="font-display text-xl font-semibold text-foreground">
+                    {t("Contoh Pola Playwright (Sanitized)", "Sanitized Playwright Pattern")}
+                  </h2>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={snippetLang === "java" ? "default" : "outline"}
+                    onClick={() => setSnippetLang("java")}
+                  >
+                    Java
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={snippetLang === "js" ? "default" : "outline"}
+                    onClick={() => setSnippetLang("js")}
+                  >
+                    JS
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={copySnippet}
+                    aria-label={t("Salin snippet kode", "Copy code snippet")}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+              <p className="mb-4 text-sm text-muted-foreground">
+                {t(
+                  "Pola Page Object Model dengan locator berbasis peran (getByRole / getByLabel) agar skrip tahan terhadap perubahan CSS.",
+                  "Page Object Model pattern using role-based locators (getByRole / getByLabel) so scripts stay resilient to CSS changes."
+                )}
+              </p>
+              <pre className="overflow-x-auto rounded-lg border border-border/60 bg-muted/40 p-4 font-mono text-xs leading-relaxed text-foreground">
+                <code>{PLAYWRIGHT_SNIPPETS[snippetLang]}</code>
+              </pre>
+            </div>
           </div>
         </div>
       </section>

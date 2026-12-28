@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -37,6 +38,7 @@ import { CASE_STUDIES } from "@/data/case-studies";
 
 const Projects = () => {
   const { t } = useLanguage();
+  const [filter, setFilter] = useState<"all" | "internal" | "external" | "public">("all");
 
   usePageMeta({
     title: t(
@@ -375,8 +377,67 @@ const Projects = () => {
             label={t("Detail", "Details")}
             title={t("Proyek yang Saya Uji", "Projects I Tested")}
           />
-          <ScrollRevealGroup className="grid gap-6 lg:grid-cols-2">
-            {projects.map((p) => (
+          {(() => {
+            const filters = [
+              { id: "all" as const, label: t("Semua", "All"), count: projects.length },
+              {
+                id: "internal" as const,
+                label: t("Internal NDA", "Internal NDA"),
+                count: projects.filter((p) => p.nda && !p.external).length,
+              },
+              {
+                id: "external" as const,
+                label: t("Eksternal NDA", "External NDA"),
+                count: projects.filter((p) => p.nda && p.external).length,
+              },
+              {
+                id: "public" as const,
+                label: t("Publik", "Public"),
+                count: projects.filter((p) => !p.nda).length,
+              },
+            ];
+            const visibleProjects = projects.filter((p) => {
+              if (filter === "internal") return p.nda && !p.external;
+              if (filter === "external") return p.nda && Boolean(p.external);
+              if (filter === "public") return !p.nda;
+              return true;
+            });
+
+            return (
+              <>
+                <div
+                  role="group"
+                  aria-label={t("Filter kategori proyek", "Filter project category")}
+                  className="mb-8 flex flex-wrap gap-2"
+                >
+                  {filters.map((item) => {
+                    const active = filter === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setFilter(item.id)}
+                        className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
+                          active
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
+                            active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {item.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <ScrollRevealGroup key={filter} className="grid gap-6 lg:grid-cols-2">
+                  {visibleProjects.map((p) => (
               <ScrollRevealItem key={p.name}>
               <article
                 className="h-full rounded-2xl border border-border/50 bg-card p-6 shadow-card"
@@ -435,8 +496,11 @@ const Projects = () => {
                 )}
               </article>
               </ScrollRevealItem>
-            ))}
-          </ScrollRevealGroup>
+                  ))}
+                </ScrollRevealGroup>
+              </>
+            );
+          })()}
         </div>
       </section>
 

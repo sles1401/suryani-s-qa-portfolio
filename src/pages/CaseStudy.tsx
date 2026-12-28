@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
+  Copy,
   FileText,
   ListChecks,
   Search,
@@ -14,12 +15,29 @@ import { Button } from "@/components/ui/button";
 import PageLayout from "@/components/layout/PageLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageMeta } from "@/hooks/use-page-meta";
+import { useToast } from "@/hooks/use-toast";
 import { getCaseStudy } from "@/data/case-studies";
 
 const CaseStudy = () => {
   const { slug } = useParams();
   const { t } = useLanguage();
+  const { toast } = useToast();
   const study = getCaseStudy(slug);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast({
+        title: t("Tautan disalin", "Link copied"),
+        description: t("URL studi kasus siap dibagikan.", "Case study URL is ready to share."),
+      });
+    } catch {
+      toast({
+        title: t("Gagal menyalin", "Copy failed"),
+        description: t("Salin URL langsung dari address bar browser.", "Copy the URL directly from your browser address bar."),
+      });
+    }
+  };
 
   usePageMeta({
     title: study
@@ -104,13 +122,19 @@ const CaseStudy = () => {
       <section className="hero-gradient py-16 lg:py-24">
         <div className="container mx-auto px-6 lg:px-8">
           <div className="max-w-3xl">
-            <Link
-              to="/projects"
-              className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-            >
-              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-              {t("Kembali ke Projects", "Back to Projects")}
-            </Link>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+              >
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+                {t("Kembali ke Projects", "Back to Projects")}
+              </Link>
+              <Button type="button" variant="outline" size="sm" onClick={copyLink}>
+                <Copy className="mr-2 h-3.5 w-3.5" />
+                {t("Salin Tautan", "Copy Link")}
+              </Button>
+            </div>
             <span className="mb-4 inline-block rounded-full bg-accent px-3 py-1 text-xs font-medium uppercase tracking-wider text-primary">
               {t("Studi Kasus", "Case Study")} · {t(study.tag.id, study.tag.en)}
             </span>

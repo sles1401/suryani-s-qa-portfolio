@@ -44,16 +44,16 @@ Aplikasi dibangun sebagai Single-Page Application (SPA) menggunakan `React Route
   * Linimasa kronologis pengalaman QA Engineer, Facilitator, Mentor Coding Camp, dan Frontend Developer.
 
 ### B. Proyek & Studi Kasus (`/projects` & `/projects/:slug`)
-* Merangkum ruang lingkup proyek internal (HMS, Marketing System, PPIC) dan proyek publik.
-* Menyediakan tautan ke studi kasus terperinci (`src/data/case-studies.ts`), tabel laporan bug tersanitasi, serta ringkasan hasil audit Lighthouse & aksesibilitas.
+* Merangkum ruang lingkup proyek internal NDA (HMS, Marketing System, PPIC, E-Recruitment, E-Fuel, Sawit, Project Management System), proyek eksternal NDA (Stock Management System), dan proyek publik (*QA Tech Hub*), dilengkapi filter kategori (`Semua`, `Internal NDA`, `Eksternal NDA`, `Publik`).
+* Menyediakan tautan ke studi kasus terperinci (`src/data/case-studies.ts`) lengkap dengan tombol salin tautan, tabel laporan bug tersanitasi, serta ringkasan hasil audit Lighthouse & aksesibilitas.
 
 ### C. Cara Saya Menguji (`/how-i-test`)
 * Menjelaskan metodologi pengujian 5 tahap (memahami requirement & risiko, merancang test case dengan BVA & EP, eksekusi berlapis UI/API/SQL, pelaporan bug yang dapat direproduksi, serta regresi & verifikasi perbaikan).
-* Menyertakan anatomi laporan bug dan glosarium istilah QA.
+* Menyertakan anatomi laporan bug, glosarium istilah QA, **Kalkulator BVA & EP interaktif**, dan **Showcase Snippet Playwright (Java & JS) ter-sanitasi**.
 
 ### D. Resume (`/resume`)
 * Linimasa lengkap pengalaman kerja dan pendidikan (S1 Rekayasa Perangkat Lunak).
-* Daftar *Core Competencies* dan *Technical Stack*, serta tombol unduh CV PDF.
+* Daftar *Core Competencies* dan *Technical Stack*, tombol unduh CV PDF, serta mode cetak (*Print Resume*) dengan aturan `@media print`.
 
 ### E. Bug Hunter (`/bug-hunter`)
 * Tantangan QA interaktif berbasis simulasi aplikasi checkout/e-commerce dengan defect yang sengaja ditanam (`BUG-01` s.d. `BUG-05`, mencakup kesalahan kalkulasi total, validasi email, kontras WCAG AA, tombol tidak merespons, dll.).
@@ -83,8 +83,11 @@ Aplikasi dibangun sebagai Single-Page Application (SPA) menggunakan `React Route
 * **Tema Light & Dark** (`src/contexts/ThemeContext.tsx`, `src/components/ThemeToggle.tsx`):
   * Mode terang dan gelap persisten dengan penyesuaian kontras warna di kedua tema.
 * **Komponen Pendukung Layout**:
-  * `Header` (`src/components/layout/Header.tsx`) dengan menu responsif dan dropdown *Alat QA*.
+  * `Header` (`src/components/layout/Header.tsx`) dengan menu responsif, tombol Command Palette (`Ctrl+K` / `Cmd+K`), dan dropdown *Alat QA*.
+  * `CommandPalette` (`src/components/CommandPalette.tsx`) untuk navigasi cepat halaman, unduh CV, serta toggle bahasa/tema.
   * `LiveClock` (`src/components/LiveClock.tsx`), `CustomCursor` (`src/components/CustomCursor.tsx`), dan `ScrollToTop` (`src/components/ScrollToTop.tsx`).
+  * `SanitizedEvidence` (`src/components/home/SanitizedEvidence.tsx`) dengan modal zoom/lightbox untuk melihat detail mockup artefak QA.
+  * `Footer` (`src/components/layout/Footer.tsx`) dengan tautan langsung ke GitHub Actions CI.
 
 ---
 
