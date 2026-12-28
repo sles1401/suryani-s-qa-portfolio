@@ -19,6 +19,31 @@ import { CV_URL } from "@/lib/links";
 const Resume = () => {
   const { t } = useLanguage();
 
+  const printCvPdf = () => {
+    const existing = document.getElementById("cv-print-frame") as HTMLIFrameElement | null;
+    if (existing) existing.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "cv-print-frame";
+    iframe.src = CV_URL;
+    iframe.title = "Suryani Lestari CV";
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    iframe.onload = () => {
+      try {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+      } catch {
+        window.open(CV_URL, "_blank", "noopener,noreferrer");
+      }
+    };
+    document.body.appendChild(iframe);
+  };
+
   usePageMeta({
     title: t(
       "Resume & Pengalaman | Suryani Lestari",
@@ -180,7 +205,7 @@ const Resume = () => {
                 type="button"
                 variant="outline"
                 size="lg"
-                onClick={() => window.print()}
+                onClick={printCvPdf}
               >
                 <Printer className="mr-2 h-5 w-5" />
                 {t("Cetak Resume", "Print Resume")}
