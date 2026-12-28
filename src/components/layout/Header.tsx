@@ -12,6 +12,7 @@ import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import LiveClock from "@/components/LiveClock";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAvailability } from "@/contexts/AvailabilityContext";
 import { CV_URL } from "@/lib/links";
 import { trackEvent } from "@/lib/analytics";
 import { OPEN_COMMAND_PALETTE_EVENT } from "@/components/CommandPalette";
@@ -20,6 +21,7 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const { t } = useLanguage();
+  const { status } = useAvailability();
 
   const navigation = [
     { name: t("Beranda", "Home"), href: "/" },
@@ -108,16 +110,18 @@ const Header = () => {
             >
               <Search className="h-4 w-4" />
             </Button>
-            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
-              <a
-                href={CV_URL}
-                download="Suryani-Lestari-QA-CV.pdf"
-                onClick={() => trackEvent("cv_download", { location: "header" })}
-              >
-                <Download className="mr-1.5 h-4 w-4" />
-                CV
-              </a>
-            </Button>
+            {status.showCvDownload !== false && (
+              <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
+                <a
+                  href={CV_URL}
+                  download="Suryani-Lestari-QA-CV.pdf"
+                  onClick={() => trackEvent("cv_download", { location: "header" })}
+                >
+                  <Download className="mr-1.5 h-4 w-4" />
+                  CV
+                </a>
+              </Button>
+            )}
             <LiveClock />
             <ThemeToggle />
             <LanguageToggle />
@@ -155,18 +159,20 @@ const Header = () => {
                 </Link>
               ))}
               <div className="my-2 border-t border-border/50 pt-3">
-                <a
-                  href={CV_URL}
-                  download="Suryani-Lestari-QA-CV.pdf"
-                  onClick={() => {
-                    trackEvent("cv_download", { location: "mobile_menu" });
-                    setMobileMenuOpen(false);
-                  }}
-                  className="flex items-center gap-3 rounded-md px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-accent/50"
-                >
-                  <Download aria-hidden="true" className="h-4 w-4 text-primary" />
-                  {t("Unduh CV (PDF)", "Download CV (PDF)")}
-                </a>
+                {status.showCvDownload !== false && (
+                  <a
+                    href={CV_URL}
+                    download="Suryani-Lestari-QA-CV.pdf"
+                    onClick={() => {
+                      trackEvent("cv_download", { location: "mobile_menu" });
+                      setMobileMenuOpen(false);
+                    }}
+                    className="flex items-center gap-3 rounded-md px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-accent/50"
+                  >
+                    <Download aria-hidden="true" className="h-4 w-4 text-primary" />
+                    {t("Unduh CV (PDF)", "Download CV (PDF)")}
+                  </a>
+                )}
                 <p className="px-4 pb-2 pt-3 text-xs font-semibold uppercase text-muted-foreground">
                   {t("Alat QA", "QA Tools")}
                 </p>

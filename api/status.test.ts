@@ -25,7 +25,7 @@ describe("api/status & api/admin/status", () => {
     delete process.env.UPSTASH_REDIS_REST_URL;
     const res = await getStatus(new Request(`${ORIGIN}/api/status`, { method: "GET" }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ mode: "open_fulltime" });
+    expect(await res.json()).toEqual({ mode: "open_fulltime", showCvDownload: true });
   });
 
   it("returns stored open_project status from Upstash", async () => {
@@ -42,6 +42,7 @@ describe("api/status & api/admin/status", () => {
     expect(await res.json()).toEqual({
       mode: "open_project",
       noteId: "Akhir pekan saja",
+      showCvDownload: true,
     });
   });
 
@@ -80,9 +81,10 @@ describe("api/status & api/admin/status", () => {
     expect(setCookie).toContain("portfolio_admin_session=");
     const cookiePair = setCookie.split(";")[0];
 
-    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
-      new Response(JSON.stringify({ result: "OK" }), { status: 200 })
-    );
+    vi.mocked(globalThis.fetch)
+      .mockResolvedValueOnce(new Response(JSON.stringify({ result: "OK" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ result: null }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ result: "OK" }), { status: 200 }));
 
     const updateRes = await adminHandler(
       new Request(`${ORIGIN}/api/admin/status`, {
@@ -97,16 +99,20 @@ describe("api/status & api/admin/status", () => {
           mode: "open_project",
           noteId: "Proyek sampingan QA",
           noteEn: "Side QA projects only",
+          showCvDownload: false,
         }),
       })
     );
     expect(updateRes.status).toBe(200);
     const body = (await updateRes.json()) as {
       ok: boolean;
-      status: { mode: string; noteId: string; noteEn: string };
+      status: { mode: string; noteId: string; noteEn: string; showCvDownload: boolean };
+      history: unknown[];
     };
     expect(body.ok).toBe(true);
     expect(body.status.mode).toBe("open_project");
     expect(body.status.noteId).toBe("Proyek sampingan QA");
+    expect(body.status.showCvDownload).toBe(false);
+    expect(body.history).toHaveLength(1);
   });
 });

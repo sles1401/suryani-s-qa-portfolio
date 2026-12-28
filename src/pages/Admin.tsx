@@ -1,5 +1,16 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Lock, LogOut, ShieldCheck } from "lucide-react";
+import { Link } from "react-router-dom";
+import {
+  CheckCircle2,
+  Database,
+  ExternalLink,
+  History,
+  Lock,
+  LogOut,
+  Mail,
+  RotateCcw,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +21,7 @@ import { usePageMeta } from "@/hooks/use-page-meta";
 import { useToast } from "@/hooks/use-toast";
 import {
   getAvailabilityPresentation,
+  type AvailabilityHistoryEntry,
   type AvailabilityMode,
 } from "@/lib/availability";
 
@@ -43,6 +55,27 @@ const MODES: {
   },
 ];
 
+const NOTE_PRESETS = [
+  {
+    labelId: "Akhir pekan / part-time",
+    labelEn: "Weekends / part-time",
+    noteId: "Saat ini bekerja · Tersedia proyek QA akhir pekan / part-time",
+    noteEn: "Currently employed · Available for weekend / part-time QA projects",
+  },
+  {
+    labelId: "Fokus QA Audit & Otomasi",
+    labelEn: "QA Audit & Automation",
+    noteId: "Terbuka untuk proyek sampingan QA Audit & Playwright Automation",
+    noteEn: "Open for side projects in QA Audit & Playwright Automation",
+  },
+  {
+    labelId: "Tersedia bulan depan",
+    labelEn: "Available next month",
+    noteId: "Tersedia untuk peluang QA mulai bulan depan",
+    noteEn: "Available for QA opportunities starting next month",
+  },
+];
+
 const Admin = () => {
   const { t } = useLanguage();
   const { status, setStatus } = useAvailability();
@@ -59,34 +92,48 @@ const Admin = () => {
 
   const [checking, setChecking] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [storageConfigured, setStorageConfigured] = useState(false);
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [mode, setMode] = useState<AvailabilityMode>(status.mode);
   const [noteId, setNoteId] = useState(status.noteId ?? "");
   const [noteEn, setNoteEn] = useState(status.noteEn ?? "");
+  const [showCvDownload, setShowCvDownload] = useState(status.showCvDownload !== false);
+  const [history, setHistory] = useState<AvailabilityHistoryEntry[]>([]);
+  const [contactStats, setContactStats] = useState<{ count: number; lastAt?: string }>({ count: 0 });
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     setMode(status.mode);
     setNoteId(status.noteId ?? "");
     setNoteEn(status.noteEn ?? "");
+    setShowCvDownload(status.showCvDownload !== false);
   }, [status]);
 
-  useEffect(() => {
-    const checkSession = async () => {
-      try {
-        const res = await fetch("/api/admin/status", { headers: { Accept: "application/json" } });
-        if (res.ok) {
-          const data = (await res.json()) as { authenticated?: boolean };
-          setAuthenticated(Boolean(data.authenticated));
-        }
-      } catch {
-        // Ignore in offline/local Vite dev mode
-      } finally {
-        setChecking(false);
+  const loadSession = async () => {
+    try {
+      const res = await fetch("/api/admin/status", { headers: { Accept: "application/json" } });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          authenticated?: boolean;
+          storageConfigured?: boolean;
+          history?: AvailabilityHistoryEntry[];
+          contactStats?: { count: number; lastAt?: string };
+        };
+        setAuthenticated(Boolean(data.authenticated));
+        setStorageConfigured(Boolean(data.storageConfigured));
+        if (Array.isArray(data.history)) setHistory(data.history);
+        if (data.contactStats) setContactStats(data.contactStats);
       }
-    };
-    void checkSession();
+    } catch {
+      // Ignore in offline/local Vite dev mode
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadSession();
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -111,8 +158,8 @@ const Admin = () => {
         );
         return;
       }
-      setAuthenticated(true);
       setPassword("");
+      await loadSession();
       toast({ title: t("Berhasil masuk", "Signed in") });
     } catch {
       setErrorMsg(t("Gagal menghubungi server.", "Could not reach the server."));
@@ -129,25 +176,33 @@ const Admin = () => {
       const res = await fetch("/api/admin/status", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ action: "update", mode, noteId, noteEn }),
+        body: JSON.stringify({ action: "update", mode, noteId, noteEn, showCvDownload }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
         error?: string;
-        status?: { mode: AvailabilityMode; noteId?: string; noteEn?: string; updatedAt?: string };
+        status?: {
+          mode: AvailabilityMode;
+          noteId?: string;
+          noteEn?: string;
+          showCvDownload?: boolean;
+          updatedAt?: string;
+        };
+        history?: AvailabilityHistoryEntry[];
       };
       if (!res.ok || !data.ok || !data.status) {
         setErrorMsg(
           data.error === "storage_not_configured"
             ? t(
-                "UPSTASH_REDIS_REST_URL / TOKEN belum diatur di Vercel.",
-                "UPSTASH_REDIS_REST_URL / TOKEN is not configured in Vercel."
+                "KV_REST_API_URL / TOKEN belum diatur di Vercel.",
+                "KV_REST_API_URL / TOKEN is not configured in Vercel."
               )
             : t("Gagal menyimpan status.", "Failed to save status.")
         );
         return;
       }
       setStatus(data.status);
+      if (Array.isArray(data.history)) setHistory(data.history);
       toast({
         title: t("Status diperbarui", "Status updated"),
         description: t(
@@ -172,14 +227,16 @@ const Admin = () => {
     toast({ title: t("Sudah keluar", "Signed out") });
   };
 
-  const preview = getAvailabilityPresentation({ mode, noteId, noteEn }, t);
+  const preview = getAvailabilityPresentation({ mode, noteId, noteEn, showCvDownload }, t);
+  const formatTime = (iso?: string) =>
+    iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "—";
 
   return (
     <PageLayout>
       <section className="py-20">
-        <div className="container mx-auto max-w-2xl px-6">
+        <div className="container mx-auto max-w-3xl px-6 space-y-6">
           <div className="rounded-2xl border border-border/60 bg-card p-6 sm:p-8 shadow-card">
-            <div className="mb-6 flex items-center justify-between gap-4">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-2.5">
                 <ShieldCheck aria-hidden="true" className="h-5 w-5 text-primary" />
                 <h1 className="font-display text-2xl font-semibold text-foreground">
@@ -187,10 +244,22 @@ const Admin = () => {
                 </h1>
               </div>
               {authenticated && (
-                <Button type="button" variant="ghost" size="sm" onClick={handleLogout}>
-                  <LogOut className="mr-1.5 h-4 w-4" />
-                  {t("Keluar", "Sign out")}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                      storageConfigured
+                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                        : "border-border bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    <Database aria-hidden="true" className="h-3 w-3" />
+                    {storageConfigured ? "Upstash Connected" : "Storage Off"}
+                  </span>
+                  <Button type="button" variant="ghost" size="sm" onClick={handleLogout}>
+                    <LogOut className="mr-1.5 h-4 w-4" />
+                    {t("Keluar", "Sign out")}
+                  </Button>
+                </div>
               )}
             </div>
 
@@ -226,6 +295,31 @@ const Admin = () => {
               </form>
             ) : (
               <form onSubmit={handleSave} className="space-y-6">
+                {/* Summary row */}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-border/60 bg-background p-4">
+                    <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                      {t("Terakhir Diperbarui", "Last Updated")}
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-foreground">
+                      {formatTime(status.updatedAt)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border/60 bg-background p-4">
+                    <p className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                      <Mail aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
+                      {t("Pesan Contact Masuk", "Contact Submissions")}
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-foreground">
+                      {contactStats.count}{" "}
+                      <span className="text-xs text-muted-foreground">
+                        ({t("terakhir", "last")}: {formatTime(contactStats.lastAt)})
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                {/* Modes */}
                 <div className="space-y-3">
                   <Label>{t("Mode Ketersediaan", "Availability Mode")}</Label>
                   {MODES.map((item) => {
@@ -260,6 +354,43 @@ const Admin = () => {
                   })}
                 </div>
 
+                {/* Quick presets + reset */}
+                <div>
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <Label className="text-xs">
+                      {t("Preset Catatan Cepat", "Quick Note Presets")}
+                    </Label>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setNoteId("");
+                        setNoteEn("");
+                      }}
+                    >
+                      <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                      {t("Reset Catatan", "Reset Notes")}
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {NOTE_PRESETS.map((preset) => (
+                      <Button
+                        key={preset.labelEn}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setNoteId(preset.noteId);
+                          setNoteEn(preset.noteEn);
+                        }}
+                      >
+                        {t(preset.labelId, preset.labelEn)}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <Label htmlFor="note-id" className="text-xs">
@@ -289,6 +420,27 @@ const Admin = () => {
                   </div>
                 </div>
 
+                {/* CV visibility */}
+                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border/60 bg-background p-4">
+                  <input
+                    type="checkbox"
+                    checked={showCvDownload}
+                    onChange={(e) => setShowCvDownload(e.target.checked)}
+                    className="h-4 w-4 rounded border-border accent-primary"
+                  />
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      {t("Tampilkan tombol Unduh CV publik", "Show public Download CV buttons")}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {t(
+                        "Jika dimatikan, tombol CV di Beranda/Header/Resume diganti menjadi ajakan meminta CV via Kontak.",
+                        "When off, CV buttons on Home/Header/Resume switch to requesting the CV via Contact."
+                      )}
+                    </p>
+                  </div>
+                </label>
+
                 <div className="rounded-xl border border-border/60 bg-muted/30 p-4">
                   <p className="mb-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
                     {t("Pratinjau Tampilan Pengunjung", "Visitor Badge Preview")}
@@ -303,12 +455,56 @@ const Admin = () => {
 
                 {errorMsg && <p className="text-sm text-destructive-text">{errorMsg}</p>}
 
-                <Button type="submit" disabled={submitting}>
-                  {submitting ? t("Menyimpan…", "Saving…") : t("Simpan Perubahan", "Save Changes")}
-                </Button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button type="submit" disabled={submitting}>
+                    {submitting ? t("Menyimpan…", "Saving…") : t("Simpan Perubahan", "Save Changes")}
+                  </Button>
+                  <Button asChild type="button" variant="outline">
+                    <Link to="/">
+                      <ExternalLink className="mr-2 h-4 w-4" />
+                      {t("Lihat sebagai Pengunjung", "View as Visitor")}
+                    </Link>
+                  </Button>
+                </div>
               </form>
             )}
           </div>
+
+          {/* Audit log */}
+          {authenticated && (
+            <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-card">
+              <div className="mb-4 flex items-center gap-2 text-foreground">
+                <History aria-hidden="true" className="h-4 w-4 text-primary" />
+                <h2 className="font-display text-lg font-semibold">
+                  {t("Riwayat Perubahan Status (5 Terakhir)", "Status Audit Log (Last 5)")}
+                </h2>
+              </div>
+              {history.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {t("Belum ada riwayat perubahan yang tersimpan.", "No recorded changes yet.")}
+                </p>
+              ) : (
+                <ul className="divide-y divide-border/50 text-xs">
+                  {history.map((entry, idx) => (
+                    <li key={`${entry.updatedAt}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                      <div>
+                        <span className="font-mono font-semibold text-primary">{entry.mode}</span>
+                        <span className="ml-2 text-muted-foreground">
+                          · CV: {entry.showCvDownload ? "ON" : "OFF"}
+                        </span>
+                        {(entry.noteId || entry.noteEn) && (
+                          <p className="mt-0.5 text-muted-foreground">
+                            {t(entry.noteId ?? "", entry.noteEn ?? "")}
+                          </p>
+                        )}
+                      </div>
+                      <span className="font-mono text-muted-foreground">{formatTime(entry.updatedAt)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       </section>
     </PageLayout>

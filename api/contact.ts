@@ -95,6 +95,25 @@ export default async function handler(request: Request): Promise<Response> {
     return json({ ok: false, error: "rate_limited" }, 429);
   }
 
+  // Best-effort contact counter in Upstash Redis for the Admin Dashboard.
+  const redisUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const redisToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (redisUrl && redisToken) {
+    const base = redisUrl.replace(/\/$/, "");
+    const authHeaders = { Authorization: `Bearer ${redisToken}` };
+    await Promise.allSettled([
+      fetch(`${base}/incr/${encodeURIComponent("portfolio:contact:count")}`, {
+        method: "POST",
+        headers: authHeaders,
+      }),
+      fetch(`${base}/set/${encodeURIComponent("portfolio:contact:lastAt")}`, {
+        method: "POST",
+        headers: { ...authHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify(new Date().toISOString()),
+      }),
+    ]);
+  }
+
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO_EMAIL;
   const from = process.env.CONTACT_FROM_EMAIL;

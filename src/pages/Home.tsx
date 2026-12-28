@@ -126,20 +126,24 @@ const Home = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button asChild size="lg" className="group">
-                  <a
-                    href={CV_URL}
-                    download="Suryani-Lestari-QA-CV.pdf"
-                    onClick={() => trackEvent("cv_download", { location: "hero" })}
-                  >
-                    <Download className="mr-2 h-4 w-4" />
-                    {t("Unduh CV (PDF)", "Download CV (PDF)")}
-                  </a>
-                </Button>
-                <Button asChild variant="outline" size="lg">
+                {status.showCvDownload !== false && (
+                  <Button asChild size="lg" className="group">
+                    <a
+                      href={CV_URL}
+                      download="Suryani-Lestari-QA-CV.pdf"
+                      onClick={() => trackEvent("cv_download", { location: "hero" })}
+                    >
+                      <Download className="mr-2 h-4 w-4" />
+                      {t("Unduh CV (PDF)", "Download CV (PDF)")}
+                    </a>
+                  </Button>
+                )}
+                <Button asChild variant={status.showCvDownload !== false ? "outline" : "default"} size="lg">
                   <Link to="/contact">
                     <Mail className="mr-2 h-4 w-4" />
-                    {t("Hubungi Saya", "Contact Me")}
+                    {status.showCvDownload !== false
+                      ? t("Hubungi Saya", "Contact Me")
+                      : t("Hubungi / Minta CV", "Contact / Request CV")}
                   </Link>
                 </Button>
               </div>

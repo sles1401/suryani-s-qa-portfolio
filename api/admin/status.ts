@@ -5,9 +5,18 @@ type AvailabilityMode = "open_fulltime" | "open_project" | "unavailable";
 type AdminPayload =
   | { action: "login"; password?: string }
   | { action: "logout" }
-  | { action: "update"; mode?: unknown; noteId?: string; noteEn?: string };
+  | {
+      action: "update";
+      mode?: unknown;
+      noteId?: string;
+      noteEn?: string;
+      showCvDownload?: boolean;
+    };
 
 const STORAGE_KEY = "portfolio:availability";
+const HISTORY_KEY = "portfolio:availability:history";
+const CONTACT_COUNT_KEY = "portfolio:contact:count";
+const CONTACT_LAST_KEY = "portfolio:contact:lastAt";
 const COOKIE_NAME = "portfolio_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
@@ -84,6 +93,55 @@ const getCookie = (request: Request, name: string) => {
 const buildSessionCookie = (value: string, maxAge: number) =>
   `${COOKIE_NAME}=${encodeURIComponent(value)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
 
+const getRedisConfig = () => {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  return url && token ? { url: url.replace(/\/$/, ""), token } : null;
+};
+
+const redisGet = async (key: string): Promise<string | null> => {
+  const cfg = getRedisConfig();
+  if (!cfg) return null;
+  try {
+    const res = await fetch(`${cfg.url}/get/${encodeURIComponent(key)}`, {
+      headers: { Authorization: `Bearer ${cfg.token}` },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { result?: string | null };
+    return data.result ?? null;
+  } catch {
+    return null;
+  }
+};
+
+const redisSet = async (key: string, value: string): Promise<boolean> => {
+  const cfg = getRedisConfig();
+  if (!cfg) return false;
+  try {
+    const res = await fetch(`${cfg.url}/set/${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(value),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+};
+
+const parseHistory = (raw: string | null) => {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 export default async function handler(request: Request): Promise<Response> {
   const origin = request.headers.get("origin");
   if (origin && !isAllowedOrigin(origin)) {
@@ -92,14 +150,35 @@ export default async function handler(request: Request): Promise<Response> {
 
   const adminPassword = process.env.ADMIN_PASSWORD;
   const sessionSecret = process.env.ADMIN_SESSION_SECRET || adminPassword;
+  const storageConfigured = Boolean(getRedisConfig());
 
   if (request.method === "GET") {
     if (!adminPassword || !sessionSecret) {
-      return json({ ok: true, authenticated: false, configured: false });
+      return json({ ok: true, authenticated: false, configured: false, storageConfigured });
     }
     const token = getCookie(request, COOKIE_NAME);
     const authenticated = await verifyToken(token, sessionSecret);
-    return json({ ok: true, authenticated, configured: true });
+    if (!authenticated) {
+      return json({ ok: true, authenticated: false, configured: true, storageConfigured });
+    }
+
+    const [historyRaw, contactCountRaw, contactLastAt] = await Promise.all([
+      redisGet(HISTORY_KEY),
+      redisGet(CONTACT_COUNT_KEY),
+      redisGet(CONTACT_LAST_KEY),
+    ]);
+
+    return json({
+      ok: true,
+      authenticated: true,
+      configured: true,
+      storageConfigured,
+      history: parseHistory(historyRaw),
+      contactStats: {
+        count: Number(contactCountRaw ?? 0) || 0,
+        lastAt: contactLastAt ?? undefined,
+      },
+    });
   }
 
   if (request.method !== "POST") {
@@ -144,9 +223,7 @@ export default async function handler(request: Request): Promise<Response> {
       return json({ ok: false, error: "invalid_mode" }, 400);
     }
 
-    const redisUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-    const redisToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-    if (!redisUrl || !redisToken) {
+    if (!getRedisConfig()) {
       return json({ ok: false, error: "storage_not_configured" }, 503);
     }
 
@@ -154,23 +231,20 @@ export default async function handler(request: Request): Promise<Response> {
       mode: payload.mode,
       noteId: typeof payload.noteId === "string" ? payload.noteId.trim().slice(0, 140) : "",
       noteEn: typeof payload.noteEn === "string" ? payload.noteEn.trim().slice(0, 140) : "",
+      showCvDownload: payload.showCvDownload !== false,
       updatedAt: new Date().toISOString(),
     };
 
-    const res = await fetch(`${redisUrl.replace(/\/$/, "")}/set/${encodeURIComponent(STORAGE_KEY)}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${redisToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(JSON.stringify(statusObj)),
-    });
-
-    if (!res.ok) {
+    const saved = await redisSet(STORAGE_KEY, JSON.stringify(statusObj));
+    if (!saved) {
       return json({ ok: false, error: "storage_failed" }, 502);
     }
 
-    return json({ ok: true, status: statusObj });
+    const prevHistory = parseHistory(await redisGet(HISTORY_KEY));
+    const nextHistory = [statusObj, ...prevHistory].slice(0, 5);
+    await redisSet(HISTORY_KEY, JSON.stringify(nextHistory));
+
+    return json({ ok: true, status: statusObj, history: nextHistory });
   }
 
   return json({ ok: false, error: "invalid_action" }, 400);

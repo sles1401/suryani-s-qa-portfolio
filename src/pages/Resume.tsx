@@ -189,28 +189,38 @@ const Resume = () => {
               {availability.heroLabel}
             </p>
             <div className="no-print mt-8 flex flex-wrap gap-3 opacity-0 animate-fade-in-up animate-delay-300">
-              <Button asChild size="lg">
-                <a
-                  href={CV_URL}
-                  download="Suryani-Lestari-QA-CV.pdf"
-                  aria-label={t(
-                    "Unduh CV PDF Suryani Lestari",
-                    "Download Suryani Lestari CV PDF"
-                  )}
-                >
-                  <Download className="mr-2 h-5 w-5" />
-                  {t("Unduh PDF", "Download PDF")}
-                </a>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={printCvPdf}
-              >
-                <Printer className="mr-2 h-5 w-5" />
-                {t("Cetak Resume", "Print Resume")}
-              </Button>
+              {status.showCvDownload !== false ? (
+                <>
+                  <Button asChild size="lg">
+                    <a
+                      href={CV_URL}
+                      download="Suryani-Lestari-QA-CV.pdf"
+                      aria-label={t(
+                        "Unduh CV PDF Suryani Lestari",
+                        "Download Suryani Lestari CV PDF"
+                      )}
+                    >
+                      <Download className="mr-2 h-5 w-5" />
+                      {t("Unduh PDF", "Download PDF")}
+                    </a>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    onClick={printCvPdf}
+                  >
+                    <Printer className="mr-2 h-5 w-5" />
+                    {t("Cetak Resume", "Print Resume")}
+                  </Button>
+                </>
+              ) : (
+                <Button asChild size="lg">
+                  <Link to="/contact">
+                    {t("Minta CV lewat Kontak", "Request CV via Contact")}
+                  </Link>
+                </Button>
+              )}
               <Button asChild variant="outline" size="lg">
                 <Link to="/how-i-test">{t("Cara saya menguji", "How I test")}</Link>
               </Button>

@@ -6,10 +6,11 @@ type AvailabilityStatus = {
   mode: AvailabilityMode;
   noteId?: string;
   noteEn?: string;
+  showCvDownload?: boolean;
   updatedAt?: string;
 };
 
-const DEFAULT_STATUS: AvailabilityStatus = { mode: "open_fulltime" };
+const DEFAULT_STATUS: AvailabilityStatus = { mode: "open_fulltime", showCvDownload: true };
 const STORAGE_KEY = "portfolio:availability";
 
 const isValidMode = (value: unknown): value is AvailabilityMode =>
@@ -52,6 +53,7 @@ export default async function handler(request: Request): Promise<Response> {
       mode: parsed.mode,
       noteId: typeof parsed.noteId === "string" ? parsed.noteId : undefined,
       noteEn: typeof parsed.noteEn === "string" ? parsed.noteEn : undefined,
+      showCvDownload: parsed.showCvDownload !== false,
       updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : undefined,
     });
   } catch {

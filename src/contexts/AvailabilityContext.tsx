@@ -26,6 +26,7 @@ export const AvailabilityProvider = ({ children }: { children: ReactNode }) => {
           mode: data.mode,
           noteId: typeof data.noteId === "string" ? data.noteId : undefined,
           noteEn: typeof data.noteEn === "string" ? data.noteEn : undefined,
+          showCvDownload: data.showCvDownload !== false,
           updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : undefined,
         });
       }

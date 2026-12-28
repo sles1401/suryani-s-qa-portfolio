@@ -25,6 +25,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAvailability } from "@/contexts/AvailabilityContext";
 import { CV_URL } from "@/lib/links";
 
 export const OPEN_COMMAND_PALETTE_EVENT = "open-command-palette";
@@ -43,6 +44,7 @@ const CommandPalette = () => {
   const navigate = useNavigate();
   const { language, setLanguage, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
+  const { status } = useAvailability();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -71,18 +73,22 @@ const CommandPalette = () => {
       { id: "bug-hunter", label: "Bug Hunter", hint: "/bug-hunter", icon: Bug, run: () => navigate("/bug-hunter") },
       { id: "api-console", label: "Mini API Console", hint: "/api-console", icon: Terminal, run: () => navigate("/api-console") },
       { id: "admin", label: t("Admin Status", "Admin Status"), hint: "/admin", icon: Lock, run: () => navigate("/admin") },
-      {
-        id: "download-cv",
-        label: t("Unduh CV (PDF)", "Download CV (PDF)"),
-        hint: "PDF",
-        icon: Download,
-        run: () => {
-          const link = document.createElement("a");
-          link.href = CV_URL;
-          link.download = "Suryani-Lestari-QA-CV.pdf";
-          link.click();
-        },
-      },
+      ...(status.showCvDownload !== false
+        ? [
+            {
+              id: "download-cv",
+              label: t("Unduh CV (PDF)", "Download CV (PDF)"),
+              hint: "PDF",
+              icon: Download,
+              run: () => {
+                const link = document.createElement("a");
+                link.href = CV_URL;
+                link.download = "Suryani-Lestari-QA-CV.pdf";
+                link.click();
+              },
+            },
+          ]
+        : []),
       {
         id: "toggle-lang",
         label: t("Ganti bahasa ke English", "Switch language to Indonesian"),
@@ -98,7 +104,7 @@ const CommandPalette = () => {
         run: () => toggleTheme(),
       },
     ],
-    [language, navigate, setLanguage, t, theme, toggleTheme]
+    [language, navigate, setLanguage, status.showCvDownload, t, theme, toggleTheme]
   );
 
   const filtered = useMemo(() => {
