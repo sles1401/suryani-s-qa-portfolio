@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { AvailabilityProvider } from "@/contexts/AvailabilityContext";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 export const AllProviders = ({
@@ -13,14 +14,16 @@ export const AllProviders = ({
 }) => (
   <ThemeProvider>
     <LanguageProvider>
-      <TooltipProvider>
-        <MemoryRouter
-          initialEntries={[route]}
-          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-        >
-          {children}
-        </MemoryRouter>
-      </TooltipProvider>
+      <AvailabilityProvider>
+        <TooltipProvider>
+          <MemoryRouter
+            initialEntries={[route]}
+            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+          >
+            {children}
+          </MemoryRouter>
+        </TooltipProvider>
+      </AvailabilityProvider>
     </LanguageProvider>
   </ThemeProvider>
 );

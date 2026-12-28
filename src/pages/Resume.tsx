@@ -13,11 +13,15 @@ import { Button } from "@/components/ui/button";
 import PageLayout from "@/components/layout/PageLayout";
 import { ScrollReveal, ScrollRevealGroup, ScrollRevealItem } from "@/components/ScrollReveal";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAvailability } from "@/contexts/AvailabilityContext";
+import { getAvailabilityPresentation } from "@/lib/availability";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { CV_URL } from "@/lib/links";
 
 const Resume = () => {
   const { t } = useLanguage();
+  const { status } = useAvailability();
+  const availability = getAvailabilityPresentation(status, t);
 
   const printCvPdf = () => {
     const existing = document.getElementById("cv-print-frame") as HTMLIFrameElement | null;
@@ -182,10 +186,7 @@ const Resume = () => {
               )}
             </p>
             <p className="mt-4 text-sm font-medium text-foreground/80 opacity-0 animate-fade-in-up animate-delay-200">
-              {t(
-                "Bandung · Remote / On-site · Terbuka untuk peluang QA",
-                "Bandung · Remote / On-site · Open to QA opportunities"
-              )}
+              {availability.heroLabel}
             </p>
             <div className="no-print mt-8 flex flex-wrap gap-3 opacity-0 animate-fade-in-up animate-delay-300">
               <Button asChild size="lg">

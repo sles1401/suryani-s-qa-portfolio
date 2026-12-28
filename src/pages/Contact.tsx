@@ -8,6 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import PageLayout from "@/components/layout/PageLayout";
 import SectionHeader from "@/components/ui/section-header";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAvailability } from "@/contexts/AvailabilityContext";
+import { getAvailabilityPresentation } from "@/lib/availability";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { EMAIL } from "@/lib/links";
 import {
@@ -19,6 +21,8 @@ import {
 const Contact = () => {
   const { toast } = useToast();
   const { t } = useLanguage();
+  const { status } = useAvailability();
+  const availability = getAvailabilityPresentation(status, t);
 
   usePageMeta({
     title: t(
@@ -135,6 +139,12 @@ const Contact = () => {
                 )}
               />
 
+              <div
+                className={`mb-6 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium ${availability.badgeClass}`}
+              >
+                <span aria-hidden="true" className={`h-2 w-2 rounded-full ${availability.dotClass}`} />
+                <span>{availability.label}</span>
+              </div>
               <div className="space-y-6">
                 <a 
                   href={`mailto:${EMAIL}`}

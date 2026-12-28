@@ -14,12 +14,16 @@ import ExperienceHighlights from "@/components/home/ExperienceHighlights";
 import SectionNav from "@/components/home/SectionNav";
 import profilePhoto from "@/assets/profile-photo.jpg";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAvailability } from "@/contexts/AvailabilityContext";
+import { getAvailabilityPresentation } from "@/lib/availability";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { CV_URL, EMAIL, LINKEDIN_URL } from "@/lib/links";
 import { trackEvent } from "@/lib/analytics";
 
 const Home = () => {
   const { t } = useLanguage();
+  const { status } = useAvailability();
+  const availability = getAvailabilityPresentation(status, t);
   const shouldReduceMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
@@ -79,12 +83,14 @@ const Home = () => {
                 <span className="inline-block px-3.5 py-1.5 text-sm font-medium text-primary bg-accent rounded-full">
                   QA Engineer
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                <span
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium ${availability.badgeClass}`}
+                >
                   <span
                     aria-hidden="true"
-                    className="status-dot inline-block h-2 w-2 rounded-full bg-emerald-500"
+                    className={`inline-block h-2 w-2 rounded-full ${availability.dotClass}`}
                   />
-                  {t("Bandung — Remote atau On-site", "Bandung — Remote or On-site")}
+                  {availability.heroLabel}
                 </span>
               </div>
               <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-semibold text-foreground mb-3 leading-tight">

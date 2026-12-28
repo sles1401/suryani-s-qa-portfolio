@@ -7,6 +7,7 @@ import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-route
 import { Analytics } from "@vercel/analytics/react";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { AvailabilityProvider } from "@/contexts/AvailabilityContext";
 import ScrollToTop from "./components/ScrollToTop";
 import CustomCursor from "./components/CustomCursor";
 import CommandPalette from "./components/CommandPalette";
@@ -20,6 +21,7 @@ const CaseStudy = lazy(() => import("./pages/CaseStudy"));
 const HowITest = lazy(() => import("./pages/HowITest"));
 const BugHunter = lazy(() => import("./pages/BugHunter"));
 const ApiConsole = lazy(() => import("./pages/ApiConsole"));
+const Admin = lazy(() => import("./pages/Admin"));
 
 const AnalyticsTracker = () => {
   const location = useLocation();
@@ -44,6 +46,7 @@ const App = () => (
   <MotionConfig reducedMotion="user">
     <ThemeProvider>
       <LanguageProvider>
+        <AvailabilityProvider>
         <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -68,11 +71,13 @@ const App = () => (
               <Route path="/how-i-test" element={<HowITest />} />
               <Route path="/bug-hunter" element={<BugHunter />} />
               <Route path="/api-console" element={<ApiConsole />} />
+              <Route path="/admin" element={<Admin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </BrowserRouter>
         </TooltipProvider>
+        </AvailabilityProvider>
       </LanguageProvider>
     </ThemeProvider>
   </MotionConfig>

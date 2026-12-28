@@ -1,24 +1,27 @@
 import { Link } from "react-router-dom";
-import { Mail, Linkedin, Github, MapPin } from "lucide-react";
+import { Mail, Linkedin, Github, Lock, MapPin } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAvailability } from "@/contexts/AvailabilityContext";
+import { getAvailabilityPresentation } from "@/lib/availability";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, PORTFOLIO_CI_URL } from "@/lib/links";
 import { trackEvent } from "@/lib/analytics";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const { t } = useLanguage();
+  const { status } = useAvailability();
+  const availability = getAvailabilityPresentation(status, t);
 
   return (
     <footer className="bg-muted/30 border-t border-border/50">
       <div className="container mx-auto px-6 lg:px-8 py-12">
         <div className="mb-10 flex flex-col gap-6 border-b border-border/50 pb-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-              <span aria-hidden="true" className="status-dot h-2 w-2 rounded-full bg-emerald-500" />
-              {t(
-                "Terbuka untuk peluang QA — remote / on-site",
-                "Open to QA opportunities — remote / on-site"
-              )}
+            <div
+              className={`mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium ${availability.badgeClass}`}
+            >
+              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${availability.dotClass}`} />
+              {availability.label}
             </div>
             <ul className="space-y-3 text-sm">
               <li className="flex items-center gap-3 min-w-0">
@@ -96,10 +99,18 @@ const Footer = () => {
             </a>
           </div>
 
-          {/* Copyright */}
-          <p className="text-sm text-muted-foreground">
-            © {currentYear} Suryani Lestari
-          </p>
+          {/* Copyright + subtle admin entry */}
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <p>© {currentYear} Suryani Lestari</p>
+            <Link
+              to="/admin"
+              aria-label={t("Panel Admin", "Admin Panel")}
+              title={t("Panel Admin", "Admin Panel")}
+              className="rounded p-1 text-muted-foreground/60 hover:text-primary transition-colors"
+            >
+              <Lock aria-hidden="true" className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
 
         {/* QA status line */}

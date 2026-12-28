@@ -7,6 +7,7 @@ import {
   FolderGit2,
   Home,
   Languages,
+  Lock,
   Mail,
   Moon,
   Search,
@@ -69,6 +70,7 @@ const CommandPalette = () => {
       { id: "contact", label: t("Kontak", "Contact"), hint: "/contact", icon: Mail, run: () => navigate("/contact") },
       { id: "bug-hunter", label: "Bug Hunter", hint: "/bug-hunter", icon: Bug, run: () => navigate("/bug-hunter") },
       { id: "api-console", label: "Mini API Console", hint: "/api-console", icon: Terminal, run: () => navigate("/api-console") },
+      { id: "admin", label: t("Admin Status", "Admin Status"), hint: "/admin", icon: Lock, run: () => navigate("/admin") },
       {
         id: "download-cv",
         label: t("Unduh CV (PDF)", "Download CV (PDF)"),
