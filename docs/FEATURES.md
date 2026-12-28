@@ -18,6 +18,7 @@ Aplikasi dibangun sebagai Single-Page Application (SPA) menggunakan `React Route
 | `/contact` | Kontak | `src/pages/Contact.tsx` | Informasi kontak dan formulir pesan tervalidasi |
 | `/bug-hunter` | Bug Hunter | `src/pages/BugHunter.tsx` | Tantangan interaktif menemukan defect pada simulasi aplikasi |
 | `/api-console` | API Console | `src/pages/ApiConsole.tsx` | Konsol simulasi pengujian API (tanpa request jaringan asli) |
+| `/admin` | Admin Status | `src/pages/Admin.tsx` | Panel login admin & pengaturan 3 mode status ketersediaan (Upstash Redis) |
 | `/about`, `/experience`, `/skills`, `/portfolio` | Redirect | `Navigate` di `src/App.tsx` | Dialihkan otomatis ke `/resume` atau `/projects` agar tautan lama tetap aktif |
 
 ---
@@ -67,6 +68,11 @@ Aplikasi dibangun sebagai Single-Page Application (SPA) menggunakan `React Route
 ### G. Kontak (`/contact`)
 * Formulir kontak dengan validasi dua lapis (`validateContact` dan `submitContactMessage` di `src/lib/contact-validation.ts`), pesan error inline per field, proteksi honeypot (`company`), serta fallback `mailto:`.
 * Status konfirmasi pengiriman bertahan hingga pengguna menekan tombol **Kirim pesan lain**.
+
+### H. Admin Status Dashboard (`/admin`, `api/status.ts`, `api/admin/status.ts`)
+* Mendukung 3 mode ketersediaan: `open_fulltime` (*Open to Work*), `open_project` (*Open for Side Projects*), dan `unavailable` (*Belum Tersedia*), plus catatan kustom ID/EN.
+* Terhubung ke Upstash Redis (`KV_REST_API_URL` / `KV_REST_API_TOKEN`) dengan autentikasi berbasis `ADMIN_PASSWORD` dan cookie `HttpOnly` bertanda tangan HMAC-SHA256.
+* Status otomatis tersinkron ke badge di `Home`, `Footer`, `Resume`, dan `Contact`, dengan pintu masuk ikon gembok di footer serta Command Palette (`Ctrl+K`).
 
 ---
 
