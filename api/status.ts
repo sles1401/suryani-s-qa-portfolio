@@ -46,15 +46,21 @@ export default async function handler(request: Request): Promise<Response> {
     const data = (await res.json()) as { result?: string | null };
     if (!data.result) return json(DEFAULT_STATUS);
 
-    const parsed = JSON.parse(data.result) as Partial<AvailabilityStatus>;
-    if (!isValidMode(parsed.mode)) return json(DEFAULT_STATUS);
+    let parsed: unknown = JSON.parse(data.result);
+    if (typeof parsed === "string") {
+      parsed = JSON.parse(parsed);
+    }
+    const statusObj = parsed as Partial<AvailabilityStatus>;
+    if (!statusObj || typeof statusObj !== "object" || !isValidMode(statusObj.mode)) {
+      return json(DEFAULT_STATUS);
+    }
 
     return json({
-      mode: parsed.mode,
-      noteId: typeof parsed.noteId === "string" ? parsed.noteId : undefined,
-      noteEn: typeof parsed.noteEn === "string" ? parsed.noteEn : undefined,
-      showCvDownload: parsed.showCvDownload !== false,
-      updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : undefined,
+      mode: statusObj.mode,
+      noteId: typeof statusObj.noteId === "string" ? statusObj.noteId : undefined,
+      noteEn: typeof statusObj.noteEn === "string" ? statusObj.noteEn : undefined,
+      showCvDownload: statusObj.showCvDownload !== false,
+      updatedAt: typeof statusObj.updatedAt === "string" ? statusObj.updatedAt : undefined,
     });
   } catch {
     return json(DEFAULT_STATUS);

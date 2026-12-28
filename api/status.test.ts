@@ -114,5 +114,23 @@ describe("api/status & api/admin/status", () => {
     expect(body.status.noteId).toBe("Proyek sampingan QA");
     expect(body.status.showCvDownload).toBe(false);
     expect(body.history).toHaveLength(1);
+
+    const setCall = vi.mocked(globalThis.fetch).mock.calls[0];
+    const sentBody = (setCall?.[1] as RequestInit)?.body as string;
+    expect(JSON.parse(sentBody)).toMatchObject({ mode: "open_project", showCvDownload: false });
+  });
+
+  it("unwraps legacy double-encoded JSON from Upstash in GET /api/status", async () => {
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          result: JSON.stringify(JSON.stringify({ mode: "open_project", showCvDownload: false })),
+        }),
+        { status: 200 }
+      )
+    );
+    const res = await getStatus(new Request(`${ORIGIN}/api/status`, { method: "GET" }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ mode: "open_project", showCvDownload: false });
   });
 });

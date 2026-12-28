@@ -122,9 +122,9 @@ const redisSet = async (key: string, value: string): Promise<boolean> => {
       method: "POST",
       headers: {
         Authorization: `Bearer ${cfg.token}`,
-        "Content-Type": "application/json",
+        "Content-Type": "text/plain; charset=utf-8",
       },
-      body: JSON.stringify(value),
+      body: value,
     });
     return res.ok;
   } catch {
@@ -135,7 +135,8 @@ const redisSet = async (key: string, value: string): Promise<boolean> => {
 const parseHistory = (raw: string | null) => {
   if (!raw) return [];
   try {
-    const parsed = JSON.parse(raw);
+    let parsed: unknown = JSON.parse(raw);
+    if (typeof parsed === "string") parsed = JSON.parse(parsed);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
