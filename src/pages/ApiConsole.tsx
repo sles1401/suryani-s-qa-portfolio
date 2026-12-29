@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Play, Terminal, Clock, Copy, XCircle } from "lucide-react";
+import { CheckCircle2, Play, Terminal, Clock, Copy, History, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -53,6 +53,17 @@ const JsonView = ({ value }: { value: unknown }) => {
 
 const DEFAULT_HEADERS = '{\n  "Authorization": "Bearer sim-token"\n}';
 
+type ScenarioKey = "happy" | "400" | "401" | "422" | "204";
+
+type HistoryEntry = {
+  id: string;
+  method: HttpMethod;
+  path: string;
+  headers: string;
+  body: string;
+  response: SimResponse;
+};
+
 const ApiConsole = () => {
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -62,6 +73,8 @@ const ApiConsole = () => {
   const [body, setBody] = useState("");
   const [response, setResponse] = useState<SimResponse | null>(null);
   const [sending, setSending] = useState(false);
+  const [tested, setTested] = useState<ScenarioKey[]>([]);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
 
   usePageMeta({
     title: t(
@@ -81,11 +94,49 @@ const ApiConsole = () => {
     if (!endpoint.methods.includes(method)) setMethod(endpoint.methods[0]);
   }, [endpoint, method]);
 
+  const recordRun = (
+    reqMethod: HttpMethod,
+    reqPath: string,
+    reqHeaders: string,
+    reqBody: string,
+    res: SimResponse
+  ) => {
+    setResponse(res);
+    setHistory((prev) => [
+      {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
+        method: reqMethod,
+        path: reqPath,
+        headers: reqHeaders,
+        body: reqBody,
+        response: res,
+      },
+      ...prev,
+    ].slice(0, 5));
+
+    const key: ScenarioKey | null =
+      res.status === 200 || res.status === 201
+        ? "happy"
+        : res.status === 400
+          ? "400"
+          : res.status === 401
+            ? "401"
+            : res.status === 422
+              ? "422"
+              : res.status === 204
+                ? "204"
+                : null;
+    if (key) {
+      setTested((prev) => (prev.includes(key) ? prev : [...prev, key]));
+    }
+  };
+
   const send = async () => {
     setSending(true);
     setResponse(null);
     await new Promise((r) => setTimeout(r, 350));
-    setResponse(runSimulatedRequest(method, endpoint.path, headers, body));
+    const res = runSimulatedRequest(method, endpoint.path, headers, body);
+    recordRun(method, endpoint.path, headers, body, res);
     setSending(false);
   };
 
@@ -311,15 +362,28 @@ const ApiConsole = () => {
               )}
 
               <div className="mt-6 rounded-xl border border-border/60 bg-muted/20 p-4">
-                <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {t(
-                    "Skenario yang tercakup (klik untuk langsung mengisi & uji):",
-                    "Covered scenarios (click to autofill & run):"
-                  )}
-                </p>
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t(
+                      "Skenario yang tercakup (klik untuk langsung mengisi & uji):",
+                      "Covered scenarios (click to autofill & run):"
+                    )}
+                  </p>
+                  <Badge
+                    variant="outline"
+                    className={
+                      tested.length === 5
+                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                        : "border-border text-muted-foreground"
+                    }
+                  >
+                    {tested.length}/5 {t("teruji", "tested")}
+                  </Badge>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {[
                     {
+                      key: "happy" as ScenarioKey,
                       label: t("Happy Path (201)", "Happy Path (201)"),
                       path: "/api/v1/users",
                       method: "POST" as HttpMethod,
@@ -327,6 +391,7 @@ const ApiConsole = () => {
                       body: JSON.stringify(ENDPOINTS[0].sampleBody, null, 2),
                     },
                     {
+                      key: "400" as ScenarioKey,
                       label: t("400 JSON tidak valid", "400 Invalid JSON"),
                       path: "/api/v1/users",
                       method: "POST" as HttpMethod,
@@ -334,6 +399,7 @@ const ApiConsole = () => {
                       body: "{invalid-json",
                     },
                     {
+                      key: "401" as ScenarioKey,
                       label: t("401 Tanpa Authorization", "401 Missing Auth"),
                       path: "/api/v1/users",
                       method: "POST" as HttpMethod,
@@ -341,6 +407,7 @@ const ApiConsole = () => {
                       body: JSON.stringify(ENDPOINTS[0].sampleBody, null, 2),
                     },
                     {
+                      key: "422" as ScenarioKey,
                       label: t("422 Body kosong", "422 Empty Body"),
                       path: "/api/v1/users",
                       method: "POST" as HttpMethod,
@@ -348,32 +415,80 @@ const ApiConsole = () => {
                       body: "",
                     },
                     {
+                      key: "204" as ScenarioKey,
                       label: t("204 DELETE", "204 DELETE"),
                       path: "/api/v1/users/42",
                       method: "DELETE" as HttpMethod,
                       headers: DEFAULT_HEADERS,
                       body: "",
                     },
-                  ].map((sc) => (
-                    <Button
-                      key={sc.label}
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-auto py-1.5 text-xs"
-                      onClick={() => {
-                        setEndpointPath(sc.path);
-                        setMethod(sc.method);
-                        setHeaders(sc.headers);
-                        setBody(sc.body);
-                        setResponse(runSimulatedRequest(sc.method, sc.path, sc.headers, sc.body));
-                      }}
-                    >
-                      {sc.label}
-                    </Button>
-                  ))}
+                  ].map((sc) => {
+                    const done = tested.includes(sc.key);
+                    return (
+                      <Button
+                        key={sc.label}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className={`h-auto py-1.5 text-xs ${
+                          done ? "border-primary/50 bg-accent/40 text-foreground" : ""
+                        }`}
+                        onClick={() => {
+                          setEndpointPath(sc.path);
+                          setMethod(sc.method);
+                          setHeaders(sc.headers);
+                          setBody(sc.body);
+                          const res = runSimulatedRequest(sc.method, sc.path, sc.headers, sc.body);
+                          recordRun(sc.method, sc.path, sc.headers, sc.body, res);
+                        }}
+                      >
+                        {done && (
+                          <CheckCircle2 aria-hidden="true" className="mr-1.5 h-3.5 w-3.5 text-primary" />
+                        )}
+                        {sc.label}
+                      </Button>
+                    );
+                  })}
                 </div>
               </div>
+
+              {history.length > 0 && (
+                <div className="mt-4 rounded-xl border border-border/60 bg-muted/20 p-4">
+                  <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <History aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
+                    {t("Riwayat Request Sesi (5 Terakhir)", "Session Request History (Last 5)")}
+                  </p>
+                  <ul className="space-y-1.5">
+                    {history.map((item) => (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEndpointPath(item.path);
+                            setMethod(item.method);
+                            setHeaders(item.headers);
+                            setBody(item.body);
+                            setResponse(item.response);
+                          }}
+                          className="flex w-full items-center justify-between gap-2 rounded-lg border border-border/50 bg-background px-3 py-2 text-left text-xs transition-colors hover:border-primary/50"
+                        >
+                          <span className="truncate font-mono text-foreground">
+                            <span className="font-semibold text-primary">{item.method}</span> {item.path}
+                          </span>
+                          <span className="flex shrink-0 items-center gap-2">
+                            <Badge variant="outline" className={statusTone(item.response.status)}>
+                              {item.response.status}
+                            </Badge>
+                            <span className="text-muted-foreground tabular-nums">
+                              {item.response.durationMs} ms
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
         </div>
