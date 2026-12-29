@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, CheckCircle, Download, Linkedin, Mail } from "lucide-react";
+import { ArrowRight, CheckCircle, Download, Linkedin, Mail, ShieldCheck, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PageLayout from "@/components/layout/PageLayout";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -67,16 +67,10 @@ const Home = () => {
         className="hero-gradient flex items-center py-14 lg:min-h-[calc(100dvh-4rem)] lg:py-20 scroll-mt-28 overflow-x-clip"
       >
         <div className="container mx-auto px-6 lg:px-8">
-          <div
-            className={
-              status.showProfilePhoto !== false
-                ? "grid lg:grid-cols-2 gap-10 lg:gap-16 items-center"
-                : "max-w-3xl"
-            }
-          >
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
             {/* Content */}
             <motion.div
-              className={status.showProfilePhoto !== false ? "order-2 lg:order-1" : ""}
+              className="order-2 lg:order-1"
               initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={
@@ -176,8 +170,8 @@ const Home = () => {
               </div>
             </motion.div>
 
-            {/* Profile Photo */}
-            {status.showProfilePhoto !== false && (
+            {/* Profile Photo or Animated QA Visual */}
+            {status.showProfilePhoto !== false ? (
               <motion.div
                 className="order-1 lg:order-2 flex justify-center"
                 initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
@@ -201,6 +195,104 @@ const Home = () => {
                       className="w-full h-full object-cover object-top"
                     />
                   </div>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                aria-hidden="true"
+                className="order-1 lg:order-2 flex justify-center"
+                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }
+                }
+                style={
+                  shouldReduceMotion
+                    ? undefined
+                    : { y: photoY, scale: photoScale, opacity: photoOpacity }
+                }
+              >
+                <div className="relative w-full max-w-md">
+                  <motion.div
+                    animate={shouldReduceMotion ? undefined : { y: [0, -6, 0] }}
+                    transition={
+                      shouldReduceMotion
+                        ? undefined
+                        : { duration: 5, repeat: Infinity, ease: "easeInOut" }
+                    }
+                    className="rounded-2xl border border-border/70 bg-card/95 p-6 shadow-soft backdrop-blur-sm"
+                  >
+                    <div className="mb-4 flex items-center justify-between border-b border-border/60 pb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="h-2.5 w-2.5 rounded-full bg-destructive/70" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-amber-500/70" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
+                        <span className="ml-2 font-mono text-xs text-muted-foreground">
+                          qa-suite.verify
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                        <span className="status-dot h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        PASS
+                      </span>
+                    </div>
+
+                    <div className="space-y-3 font-mono text-xs">
+                      {[
+                        {
+                          label: t("Skenario Bisnis & Negatif", "Business & Negative Flows"),
+                          tag: "Manual",
+                          delay: 0.1,
+                        },
+                        {
+                          label: "Playwright (Java & JS)",
+                          tag: "E2E",
+                          delay: 0.2,
+                        },
+                        {
+                          label: "Postman & SQL Verification",
+                          tag: "API + DB",
+                          delay: 0.3,
+                        },
+                        {
+                          label: "WCAG 2.1 AA · Lighthouse CI",
+                          tag: "Audit",
+                          delay: 0.4,
+                        },
+                      ].map((row) => (
+                        <motion.div
+                          key={row.label}
+                          initial={shouldReduceMotion ? false : { opacity: 0, x: -8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={
+                            shouldReduceMotion ? { duration: 0 } : { duration: 0.4, delay: row.delay }
+                          }
+                          className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-background/80 px-3 py-2.5"
+                        >
+                          <span className="flex items-center gap-2 text-foreground truncate">
+                            <CheckCircle className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                            <span className="truncate">{row.label}</span>
+                          </span>
+                          <span className="shrink-0 rounded bg-accent px-2 py-0.5 text-[10px] font-semibold text-primary">
+                            {row.tag}
+                          </span>
+                        </motion.div>
+                      ))}
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Terminal className="h-3.5 w-3.5 text-primary" />
+                        <span>{t("Siap Rilis", "Release Ready")}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-medium text-primary">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        <span>0 Critical Bugs</span>
+                      </span>
+                    </div>
+                  </motion.div>
                 </div>
               </motion.div>
             )}
