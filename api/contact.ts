@@ -9,6 +9,7 @@ type ContactPayload = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const OWNER_EMAIL = "suryanilestari123@gmail.com";
 
 const ALLOWED_ORIGINS = new Set([
   "https://suryani-lestari.my.id",
@@ -84,6 +85,7 @@ export default async function handler(request: Request): Promise<Response> {
     name.length > 100 ||
     !EMAIL_PATTERN.test(email) ||
     email.length > 255 ||
+    email.toLowerCase() === OWNER_EMAIL ||
     subject.length > 200 ||
     message.length < 10 ||
     message.length > 2000

@@ -74,6 +74,7 @@ describe("api/contact handler", () => {
       { ...validBody, name: "A" },
       { ...validBody, name: "A".repeat(101) },
       { ...validBody, email: "not-an-email" },
+      { ...validBody, email: "SuryaniLestari123@gmail.com" },
       { ...validBody, subject: "S".repeat(201) },
       { ...validBody, message: "Too short" },
       { ...validBody, message: "M".repeat(2001) },

@@ -39,6 +39,11 @@ export const validateContact = (
     fieldErrors.email = t("Alamat email tidak valid", "Invalid email address");
   } else if (email.length > 255) {
     fieldErrors.email = t("Email terlalu panjang", "Email is too long");
+  } else if (email.toLowerCase() === EMAIL.toLowerCase()) {
+    fieldErrors.email = t(
+      "Gunakan alamat email Anda sendiri, bukan email pemilik situs.",
+      "Please use your own email address, not the site owner's email."
+    );
   }
 
   if (subject.length > 200) {
