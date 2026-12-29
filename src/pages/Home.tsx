@@ -11,6 +11,7 @@ import FeaturedProjects from "@/components/home/FeaturedProjects";
 import SanitizedEvidence from "@/components/home/SanitizedEvidence";
 import ToolsGrid from "@/components/home/ToolsGrid";
 import ExperienceHighlights from "@/components/home/ExperienceHighlights";
+import Testimonials from "@/components/home/Testimonials";
 import SectionNav from "@/components/home/SectionNav";
 import profilePhoto from "@/assets/profile-photo.jpg";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -213,6 +214,7 @@ const Home = () => {
       <SanitizedEvidence />
       <ToolsGrid />
       <ExperienceHighlights />
+      <Testimonials />
 
       {/* Closing navigation */}
       <section className="py-20 bg-card">
