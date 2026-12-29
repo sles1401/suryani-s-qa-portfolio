@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Component, lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -14,14 +14,65 @@ import CommandPalette from "./components/CommandPalette";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 
-const Resume = lazy(() => import("./pages/Resume"));
-const Contact = lazy(() => import("./pages/Contact"));
-const Projects = lazy(() => import("./pages/Projects"));
-const CaseStudy = lazy(() => import("./pages/CaseStudy"));
-const HowITest = lazy(() => import("./pages/HowITest"));
-const BugHunter = lazy(() => import("./pages/BugHunter"));
-const ApiConsole = lazy(() => import("./pages/ApiConsole"));
-const Admin = lazy(() => import("./pages/Admin"));
+const RELOAD_KEY = "chunk-reload-attempted";
+
+const lazyWithRetry = <T extends ComponentType<unknown>>(
+  importer: () => Promise<{ default: T }>
+) =>
+  lazy(async () => {
+    try {
+      const mod = await importer();
+      if (typeof window !== "undefined") sessionStorage.removeItem(RELOAD_KEY);
+      return mod;
+    } catch (err) {
+      if (typeof window !== "undefined" && !sessionStorage.getItem(RELOAD_KEY)) {
+        sessionStorage.setItem(RELOAD_KEY, "1");
+        window.location.reload();
+        return new Promise<never>(() => {});
+      }
+      throw err;
+    }
+  });
+
+class RouteErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+          <p className="text-base font-medium text-foreground">
+            Halaman gagal dimuat karena pembaruan aplikasi atau koneksi terputus.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          >
+            Muat Ulang
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const Resume = lazyWithRetry(() => import("./pages/Resume"));
+const Contact = lazyWithRetry(() => import("./pages/Contact"));
+const Projects = lazyWithRetry(() => import("./pages/Projects"));
+const CaseStudy = lazyWithRetry(() => import("./pages/CaseStudy"));
+const HowITest = lazyWithRetry(() => import("./pages/HowITest"));
+const BugHunter = lazyWithRetry(() => import("./pages/BugHunter"));
+const ApiConsole = lazyWithRetry(() => import("./pages/ApiConsole"));
+const Admin = lazyWithRetry(() => import("./pages/Admin"));
 
 const AnalyticsTracker = () => {
   const location = useLocation();
@@ -57,24 +108,26 @@ const App = () => (
           <CustomCursor />
           <CommandPalette />
           <AnalyticsTracker />
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<Navigate to="/resume" replace />} />
-              <Route path="/experience" element={<Navigate to="/resume" replace />} />
-              <Route path="/skills" element={<Navigate to="/resume" replace />} />
-              <Route path="/portfolio" element={<Navigate to="/projects" replace />} />
-              <Route path="/resume" element={<Resume />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/projects" element={<Projects />} />
-              <Route path="/projects/:slug" element={<CaseStudy />} />
-              <Route path="/how-i-test" element={<HowITest />} />
-              <Route path="/bug-hunter" element={<BugHunter />} />
-              <Route path="/api-console" element={<ApiConsole />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<Navigate to="/resume" replace />} />
+                <Route path="/experience" element={<Navigate to="/resume" replace />} />
+                <Route path="/skills" element={<Navigate to="/resume" replace />} />
+                <Route path="/portfolio" element={<Navigate to="/projects" replace />} />
+                <Route path="/resume" element={<Resume />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/projects" element={<Projects />} />
+                <Route path="/projects/:slug" element={<CaseStudy />} />
+                <Route path="/how-i-test" element={<HowITest />} />
+                <Route path="/bug-hunter" element={<BugHunter />} />
+                <Route path="/api-console" element={<ApiConsole />} />
+                <Route path="/admin" element={<Admin />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </RouteErrorBoundary>
         </BrowserRouter>
         </TooltipProvider>
         </AvailabilityProvider>
