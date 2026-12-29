@@ -60,7 +60,7 @@ export const ScrollReveal = ({
   duration = 0.5,
   distance = 20,
   once = true,
-  amount = 0.2,
+  amount = "some",
   className,
   as = "div",
 }: ScrollRevealProps) => {
@@ -109,7 +109,7 @@ export const ScrollRevealGroup = ({
   stagger = 0.08,
   delayChildren = 0,
   once = true,
-  amount = 0.2,
+  amount = "some",
   className,
   as = "div",
 }: ScrollRevealGroupProps) => {
