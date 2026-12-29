@@ -51,12 +51,14 @@ const JsonView = ({ value }: { value: unknown }) => {
   );
 };
 
+const DEFAULT_HEADERS = '{\n  "Authorization": "Bearer sim-token"\n}';
+
 const ApiConsole = () => {
   const { t } = useLanguage();
   const { toast } = useToast();
   const [endpointPath, setEndpointPath] = useState(ENDPOINTS[0].path);
   const [method, setMethod] = useState<HttpMethod>("GET");
-  const [headers, setHeaders] = useState('{\n  "Authorization": "Bearer sim-token"\n}');
+  const [headers, setHeaders] = useState(DEFAULT_HEADERS);
   const [body, setBody] = useState("");
   const [response, setResponse] = useState<SimResponse | null>(null);
   const [sending, setSending] = useState(false);
@@ -175,15 +177,18 @@ const ApiConsole = () => {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Label htmlFor="body">{t("Body (JSON)", "Body (JSON)")}</Label>
                   <div className="flex items-center gap-3">
-                    {endpoint.sampleBody && (
-                      <button
-                        type="button"
-                        onClick={() => setBody(JSON.stringify(endpoint.sampleBody, null, 2))}
-                        className="text-xs font-medium text-primary hover:underline"
-                      >
-                        {t("Isi contoh valid", "Insert valid sample")}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setHeaders(DEFAULT_HEADERS);
+                        if (endpoint.sampleBody) {
+                          setBody(JSON.stringify(endpoint.sampleBody, null, 2));
+                        }
+                      }}
+                      className="text-xs font-medium text-primary hover:underline"
+                    >
+                      {t("Isi contoh valid", "Insert valid sample")}
+                    </button>
                     <button
                       type="button"
                       onClick={() => setHeaders("{}")}
