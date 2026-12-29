@@ -5,6 +5,7 @@ export type AvailabilityStatus = {
   noteId?: string;
   noteEn?: string;
   showCvDownload?: boolean;
+  showProfilePhoto?: boolean;
   updatedAt?: string;
 };
 
@@ -13,12 +14,14 @@ export type AvailabilityHistoryEntry = {
   noteId?: string;
   noteEn?: string;
   showCvDownload: boolean;
+  showProfilePhoto?: boolean;
   updatedAt: string;
 };
 
 export const DEFAULT_AVAILABILITY: AvailabilityStatus = {
   mode: "open_fulltime",
   showCvDownload: true,
+  showProfilePhoto: true,
 };
 
 export const AVAILABILITY_STORAGE_KEY = "portfolio:availability";

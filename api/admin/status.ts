@@ -11,6 +11,7 @@ type AdminPayload =
       noteId?: string;
       noteEn?: string;
       showCvDownload?: boolean;
+      showProfilePhoto?: boolean;
     };
 
 const STORAGE_KEY = "portfolio:availability";
@@ -233,6 +234,7 @@ export default async function handler(request: Request): Promise<Response> {
       noteId: typeof payload.noteId === "string" ? payload.noteId.trim().slice(0, 140) : "",
       noteEn: typeof payload.noteEn === "string" ? payload.noteEn.trim().slice(0, 140) : "",
       showCvDownload: payload.showCvDownload !== false,
+      showProfilePhoto: payload.showProfilePhoto !== false,
       updatedAt: new Date().toISOString(),
     };
 

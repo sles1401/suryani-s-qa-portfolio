@@ -7,10 +7,15 @@ type AvailabilityStatus = {
   noteId?: string;
   noteEn?: string;
   showCvDownload?: boolean;
+  showProfilePhoto?: boolean;
   updatedAt?: string;
 };
 
-const DEFAULT_STATUS: AvailabilityStatus = { mode: "open_fulltime", showCvDownload: true };
+const DEFAULT_STATUS: AvailabilityStatus = {
+  mode: "open_fulltime",
+  showCvDownload: true,
+  showProfilePhoto: true,
+};
 const STORAGE_KEY = "portfolio:availability";
 
 const isValidMode = (value: unknown): value is AvailabilityMode =>
@@ -60,6 +65,7 @@ export default async function handler(request: Request): Promise<Response> {
       noteId: typeof statusObj.noteId === "string" ? statusObj.noteId : undefined,
       noteEn: typeof statusObj.noteEn === "string" ? statusObj.noteEn : undefined,
       showCvDownload: statusObj.showCvDownload !== false,
+      showProfilePhoto: statusObj.showProfilePhoto !== false,
       updatedAt: typeof statusObj.updatedAt === "string" ? statusObj.updatedAt : undefined,
     });
   } catch {

@@ -66,10 +66,16 @@ const Home = () => {
         className="hero-gradient flex items-center py-14 lg:min-h-[calc(100dvh-4rem)] lg:py-20 scroll-mt-28 overflow-x-clip"
       >
         <div className="container mx-auto px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <div
+            className={
+              status.showProfilePhoto !== false
+                ? "grid lg:grid-cols-2 gap-10 lg:gap-16 items-center"
+                : "max-w-3xl"
+            }
+          >
             {/* Content */}
             <motion.div
-              className="order-2 lg:order-1"
+              className={status.showProfilePhoto !== false ? "order-2 lg:order-1" : ""}
               initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={
@@ -170,31 +176,33 @@ const Home = () => {
             </motion.div>
 
             {/* Profile Photo */}
-            <motion.div
-              className="order-1 lg:order-2 flex justify-center"
-              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={
-                shouldReduceMotion
-                  ? { duration: 0 }
-                  : { duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }
-              }
-              style={
-                shouldReduceMotion
-                  ? undefined
-                  : { y: photoY, scale: photoScale, opacity: photoOpacity }
-              }
-            >
-              <div className="relative">
-                <div className="w-56 h-56 sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 rounded-full overflow-hidden shadow-soft border-4 border-card">
-                  <img
-                    src={profilePhoto}
-                    alt="Suryani Lestari - Software Quality Assurance"
-                    className="w-full h-full object-cover object-top"
-                  />
+            {status.showProfilePhoto !== false && (
+              <motion.div
+                className="order-1 lg:order-2 flex justify-center"
+                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }
+                }
+                style={
+                  shouldReduceMotion
+                    ? undefined
+                    : { y: photoY, scale: photoScale, opacity: photoOpacity }
+                }
+              >
+                <div className="relative">
+                  <div className="w-56 h-56 sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 rounded-full overflow-hidden shadow-soft border-4 border-card">
+                    <img
+                      src={profilePhoto}
+                      alt="Suryani Lestari - Software Quality Assurance"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
                 </div>
-              </div>
-            </motion.div>
+              </motion.div>
+            )}
           </div>
         </div>
       </section>

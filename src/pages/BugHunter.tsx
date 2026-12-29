@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bug, CheckCircle2, Copy, RotateCcw, Target } from "lucide-react";
+import { Bug, CheckCircle2, Copy, Lightbulb, RotateCcw, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import PageLayout from "@/components/layout/PageLayout";
@@ -104,6 +104,7 @@ const BugHunter = () => {
   const { toast } = useToast();
   const [found, setFound] = useState<string[]>([]);
   const [active, setActive] = useState<Defect | null>(null);
+  const [showHint, setShowHint] = useState(false);
 
   usePageMeta({
     title: t(
@@ -124,6 +125,62 @@ const BugHunter = () => {
     setActive(defect);
     setFound((prev) => (prev.includes(key) ? prev : [...prev, key]));
   };
+
+  const handleHotspotKeyDown = (key: string) => (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      report(key);
+    }
+  };
+
+  const copyAllFindings = async () => {
+    const entries = found.map((key) => {
+      const d = DEFECTS[key];
+      return [
+        `### [${d.id}] ${t(d.title.id, d.title.en)}`,
+        `- **Severity:** ${d.severity}`,
+        `- **Actual:** ${t(d.description.id, d.description.en)}`,
+        `- **Expected:** ${t(d.expected.id, d.expected.en)}`,
+      ].join("\n");
+    });
+    if (entries.length === 0) return;
+    try {
+      await navigator.clipboard?.writeText(entries.join("\n\n"));
+      toast({
+        title: t("Semua temuan disalin", "All findings copied"),
+        description: t(
+          `${entries.length} laporan bug dalam format Markdown.`,
+          `${entries.length} bug reports in Markdown format.`
+        ),
+      });
+    } catch {
+      toast({ title: t("Gagal menyalin", "Copy failed") });
+    }
+  };
+
+  const HINTS: Record<string, { id: string; en: string }> = {
+    price: {
+      id: "Cek perhitungan subtotal vs total pada ringkasan pesanan.",
+      en: "Check the subtotal vs total math in the order summary.",
+    },
+    email: {
+      id: "Perhatikan format nilai yang tertulis di kolom Email.",
+      en: "Look closely at the format of the value inside the Email field.",
+    },
+    contrast: {
+      id: "Perhatikan teks bantuan kecil berwarna pudar di bawah kolom Email.",
+      en: "Check the faint helper text right below the Email field.",
+    },
+    typo: {
+      id: "Baca ulang ejaan setiap label form dengan teliti.",
+      en: "Read the spelling of every form label carefully.",
+    },
+    cta: {
+      id: "Coba klik tombol aksi utama di bagian paling bawah form.",
+      en: "Try clicking the primary action button at the bottom of the form.",
+    },
+  };
+  const nextUnfound = Object.keys(DEFECTS).find((k) => !found.includes(k));
 
   const hotspotClass = (key: string) =>
     `relative cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-background transition focus-visible:ring-2 focus-visible:ring-ring ${
@@ -157,15 +214,40 @@ const BugHunter = () => {
           <div className="grid lg:grid-cols-[1.4fr_1fr] gap-10">
             {/* Mock UI under test */}
             <div>
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <h2 className="font-display text-xl font-semibold text-foreground">
                   {t("Aplikasi Uji (tiruan)", "Application Under Test (mock)")}
                 </h2>
-                <Button variant="outline" size="sm" onClick={() => setFound([])}>
-                  <RotateCcw className="mr-2 h-4 w-4" />
-                  {t("Ulangi", "Reset")}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowHint((prev) => !prev)}
+                  >
+                    <Lightbulb className="mr-1.5 h-4 w-4 text-primary" />
+                    {showHint ? t("Tutup Petunjuk", "Hide Hint") : t("Petunjuk", "Hint")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setFound([]);
+                      setShowHint(false);
+                    }}
+                  >
+                    <RotateCcw className="mr-2 h-4 w-4" />
+                    {t("Ulangi", "Reset")}
+                  </Button>
+                </div>
               </div>
+              {showHint && nextUnfound && (
+                <div className="mb-4 rounded-xl border border-primary/30 bg-accent/50 px-4 py-3 text-xs text-foreground">
+                  <span className="font-semibold text-primary">{t("Petunjuk:", "Hint:")}</span>{" "}
+                  {t(HINTS[nextUnfound].id, HINTS[nextUnfound].en)}
+                </div>
+              )}
 
               <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-card">
                 <div className="mb-6 flex items-center gap-2 border-b border-border/60 pb-4">
@@ -182,11 +264,11 @@ const BugHunter = () => {
                   <div
                     role="button"
                     tabIndex={0}
-                    aria-label="Order summary hotspot"
+                    aria-label={t("Area uji ringkasan pesanan", "Order summary hotspot")}
                     data-testid="hotspot-price"
                     className={`${hotspotClass("price")} border border-border/50 p-4`}
                     onClick={() => report("price")}
-                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && report("price")}
+                    onKeyDown={handleHotspotKeyDown("price")}
                   >
                     <p className="text-sm font-medium text-foreground mb-2">
                       {t("Ringkasan Pesanan", "Order Summary")}
@@ -201,51 +283,43 @@ const BugHunter = () => {
                     </div>
                   </div>
 
-                  {/* Email defect */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    aria-label="Email field hotspot"
-                    data-testid="hotspot-email"
-                    className={`${hotspotClass("email")} border border-border/50 p-4`}
-                    onClick={() => report("email")}
-                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && report("email")}
-                  >
-                    <p className="text-sm font-medium text-foreground mb-2">Email</p>
-                    <div className="rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground">
-                      suryani.example.com
-                    </div>
-                    {/* Contrast defect */}
-                    <span
+                  {/* Email & contrast defects (sibling interactive elements, not nested) */}
+                  <div className="rounded-md border border-border/50 p-4 space-y-2">
+                    <div
                       role="button"
                       tabIndex={0}
+                      aria-label={t("Area uji kolom email", "Email field hotspot")}
+                      data-testid="hotspot-email"
+                      className={`${hotspotClass("email")} p-1`}
+                      onClick={() => report("email")}
+                      onKeyDown={handleHotspotKeyDown("email")}
+                    >
+                      <p className="text-sm font-medium text-foreground mb-2">Email</p>
+                      <div className="rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground">
+                        suryani.example.com
+                      </div>
+                    </div>
+                    {/* Contrast defect */}
+                    <button
+                      type="button"
                       data-testid="hotspot-contrast"
-                      aria-label="Helper text hotspot"
-                      className={`${hotspotClass("contrast")} mt-2 inline-block text-xs text-muted-foreground/40`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        report("contrast");
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.stopPropagation();
-                          report("contrast");
-                        }
-                      }}
+                      aria-label={t("Area uji teks bantuan", "Helper text hotspot")}
+                      className={`${hotspotClass("contrast")} inline-block px-1 text-left text-xs text-muted-foreground/40`}
+                      onClick={() => report("contrast")}
                     >
                       {t("Kami tidak akan mengirim spam.", "We will never send you spam.")}
-                    </span>
+                    </button>
                   </div>
 
                   {/* Typo defect */}
                   <div
                     role="button"
                     tabIndex={0}
-                    aria-label="Address label hotspot"
+                    aria-label={t("Area uji label alamat", "Address label hotspot")}
                     data-testid="hotspot-typo"
                     className={`${hotspotClass("typo")} border border-border/50 p-4`}
                     onClick={() => report("typo")}
-                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && report("typo")}
+                    onKeyDown={handleHotspotKeyDown("typo")}
                   >
                     <p className="text-sm font-medium text-foreground mb-2">Aadress</p>
                     <div className="rounded-md border border-border bg-background px-3 py-2 text-sm text-muted-foreground">
@@ -257,11 +331,11 @@ const BugHunter = () => {
                   <div
                     role="button"
                     tabIndex={0}
-                    aria-label="Pay now button hotspot"
+                    aria-label={t("Area uji tombol bayar", "Pay now button hotspot")}
                     data-testid="hotspot-cta"
                     className={`${hotspotClass("cta")} p-1`}
                     onClick={() => report("cta")}
-                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && report("cta")}
+                    onKeyDown={handleHotspotKeyDown("cta")}
                   >
                     <div className="w-full rounded-md bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground">
                       {t("Bayar Sekarang", "Pay Now")}
@@ -281,26 +355,42 @@ const BugHunter = () => {
                   "Every defect you find is logged like a bug report entry."
                 )}
               />
-              <p
-                data-testid="bughunter-progress"
-                className="mb-4 flex items-center gap-2 text-sm font-medium text-foreground"
-              >
-                <Target className="h-4 w-4 text-primary" />
-                {found.length}/{total} {t("cacat ditemukan", "defects found")}
-              </p>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <p
+                  data-testid="bughunter-progress"
+                  className="flex items-center gap-2 text-sm font-medium text-foreground"
+                >
+                  <Target className="h-4 w-4 text-primary" />
+                  {found.length}/{total} {t("cacat ditemukan", "defects found")}
+                </p>
+                {found.length > 0 && (
+                  <Button type="button" variant="outline" size="sm" onClick={copyAllFindings}>
+                    <Copy className="mr-1.5 h-3.5 w-3.5" />
+                    {t("Salin Semua (MD)", "Copy All (MD)")}
+                  </Button>
+                )}
+              </div>
+
+              {found.length === total && (
+                <div className="mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                  {t(
+                    "Semua cacat berhasil ditemukan! Anda bisa menyalin seluruh laporan bug dalam format Markdown.",
+                    "All defects found! You can copy the complete bug report in Markdown."
+                  )}
+                </div>
+              )}
 
               <ul className="space-y-3">
                 {Object.entries(DEFECTS).map(([key, defect]) => {
                   const discovered = found.includes(key);
                   return (
-                    <li
-                      key={key}
-                      className={`rounded-xl border p-4 transition-colors ${
-                        discovered ? "border-primary/30 bg-card" : "border-border/50 bg-muted/30"
-                      }`}
-                    >
+                    <li key={key}>
                       {discovered ? (
-                        <>
+                        <button
+                          type="button"
+                          onClick={() => setActive(defect)}
+                          className="w-full rounded-xl border border-primary/30 bg-card p-4 text-left transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
                           <div className="mb-1 flex items-center gap-2">
                             <CheckCircle2 className="h-4 w-4 text-primary" />
                             <span className="text-xs font-mono text-muted-foreground">
@@ -313,11 +403,13 @@ const BugHunter = () => {
                           <p className="text-sm font-medium text-foreground">
                             {t(defect.title.id, defect.title.en)}
                           </p>
-                        </>
+                        </button>
                       ) : (
-                        <p className="text-sm text-muted-foreground">
-                          {t("Belum ditemukan", "Not found yet")}
-                        </p>
+                        <div className="rounded-xl border border-border/50 bg-muted/30 p-4">
+                          <p className="text-sm text-muted-foreground">
+                            {t("Belum ditemukan", "Not found yet")}
+                          </p>
+                        </div>
                       )}
                     </li>
                   );

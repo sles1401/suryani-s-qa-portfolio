@@ -99,6 +99,7 @@ const Admin = () => {
   const [noteId, setNoteId] = useState(status.noteId ?? "");
   const [noteEn, setNoteEn] = useState(status.noteEn ?? "");
   const [showCvDownload, setShowCvDownload] = useState(status.showCvDownload !== false);
+  const [showProfilePhoto, setShowProfilePhoto] = useState(status.showProfilePhoto !== false);
   const [history, setHistory] = useState<AvailabilityHistoryEntry[]>([]);
   const [contactStats, setContactStats] = useState<{ count: number; lastAt?: string }>({ count: 0 });
   const [errorMsg, setErrorMsg] = useState("");
@@ -108,6 +109,7 @@ const Admin = () => {
     setNoteId(status.noteId ?? "");
     setNoteEn(status.noteEn ?? "");
     setShowCvDownload(status.showCvDownload !== false);
+    setShowProfilePhoto(status.showProfilePhoto !== false);
   }, [status]);
 
   const loadSession = async () => {
@@ -176,7 +178,14 @@ const Admin = () => {
       const res = await fetch("/api/admin/status", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ action: "update", mode, noteId, noteEn, showCvDownload }),
+        body: JSON.stringify({
+          action: "update",
+          mode,
+          noteId,
+          noteEn,
+          showCvDownload,
+          showProfilePhoto,
+        }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -186,6 +195,7 @@ const Admin = () => {
           noteId?: string;
           noteEn?: string;
           showCvDownload?: boolean;
+          showProfilePhoto?: boolean;
           updatedAt?: string;
         };
         history?: AvailabilityHistoryEntry[];
@@ -420,26 +430,47 @@ const Admin = () => {
                   </div>
                 </div>
 
-                {/* CV visibility */}
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border/60 bg-background p-4">
-                  <input
-                    type="checkbox"
-                    checked={showCvDownload}
-                    onChange={(e) => setShowCvDownload(e.target.checked)}
-                    className="h-4 w-4 rounded border-border accent-primary"
-                  />
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      {t("Tampilkan tombol Unduh CV publik", "Show public Download CV buttons")}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {t(
-                        "Jika dimatikan, tombol CV di Beranda/Header/Resume diganti menjadi ajakan meminta CV via Kontak.",
-                        "When off, CV buttons on Home/Header/Resume switch to requesting the CV via Contact."
-                      )}
-                    </p>
-                  </div>
-                </label>
+                {/* CV & Photo visibility */}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/60 bg-background p-4">
+                    <input
+                      type="checkbox"
+                      checked={showCvDownload}
+                      onChange={(e) => setShowCvDownload(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
+                    />
+                    <div>
+                      <p className="text-sm font-medium text-foreground">
+                        {t("Tampilkan tombol Unduh CV", "Show Download CV buttons")}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {t(
+                          "Jika mati, diganti ajakan meminta CV via Kontak.",
+                          "When off, switches to requesting CV via Contact."
+                        )}
+                      </p>
+                    </div>
+                  </label>
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/60 bg-background p-4">
+                    <input
+                      type="checkbox"
+                      checked={showProfilePhoto}
+                      onChange={(e) => setShowProfilePhoto(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
+                    />
+                    <div>
+                      <p className="text-sm font-medium text-foreground">
+                        {t("Tampilkan foto profil", "Show profile photo")}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {t(
+                          "Mengatur apakah foto profil di Beranda ditampilkan ke pengunjung.",
+                          "Controls whether your profile photo on Home is visible to visitors."
+                        )}
+                      </p>
+                    </div>
+                  </label>
+                </div>
 
                 <div className="rounded-xl border border-border/60 bg-muted/30 p-4">
                   <p className="mb-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
@@ -490,7 +521,8 @@ const Admin = () => {
                       <div>
                         <span className="font-mono font-semibold text-primary">{entry.mode}</span>
                         <span className="ml-2 text-muted-foreground">
-                          · CV: {entry.showCvDownload ? "ON" : "OFF"}
+                          · CV: {entry.showCvDownload ? "ON" : "OFF"} ·{" "}
+                          {t("Foto", "Photo")}: {entry.showProfilePhoto !== false ? "ON" : "OFF"}
                         </span>
                         {(entry.noteId || entry.noteEn) && (
                           <p className="mt-0.5 text-muted-foreground">

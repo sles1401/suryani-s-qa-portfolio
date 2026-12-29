@@ -25,7 +25,11 @@ describe("api/status & api/admin/status", () => {
     delete process.env.UPSTASH_REDIS_REST_URL;
     const res = await getStatus(new Request(`${ORIGIN}/api/status`, { method: "GET" }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ mode: "open_fulltime", showCvDownload: true });
+    expect(await res.json()).toEqual({
+      mode: "open_fulltime",
+      showCvDownload: true,
+      showProfilePhoto: true,
+    });
   });
 
   it("returns stored open_project status from Upstash", async () => {
@@ -43,6 +47,7 @@ describe("api/status & api/admin/status", () => {
       mode: "open_project",
       noteId: "Akhir pekan saja",
       showCvDownload: true,
+      showProfilePhoto: true,
     });
   });
 
@@ -131,6 +136,10 @@ describe("api/status & api/admin/status", () => {
     );
     const res = await getStatus(new Request(`${ORIGIN}/api/status`, { method: "GET" }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ mode: "open_project", showCvDownload: false });
+    expect(await res.json()).toEqual({
+      mode: "open_project",
+      showCvDownload: false,
+      showProfilePhoto: true,
+    });
   });
 });

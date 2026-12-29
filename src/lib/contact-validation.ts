@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { EMAIL } from "@/lib/links";
 
 export type ContactFormValues = {
@@ -12,52 +11,47 @@ export type ContactFormValues = {
 
 export type Translate = (id: string, en: string) => string;
 
-/**
- * Single source of truth for contact-form rules. The same schema is used by the
- * UI layer (field-level errors while typing/submitting) and by the submission
- * layer in `submitContactMessage` so an invalid payload can never be "sent"
- * even if the UI checks are bypassed.
- */
-export const buildContactSchema = (t: Translate) =>
-  z.object({
-    name: z
-      .string()
-      .trim()
-      .min(2, t("Nama minimal 2 karakter", "Name must be at least 2 characters"))
-      .max(100, t("Nama terlalu panjang", "Name is too long")),
-    email: z
-      .string()
-      .trim()
-      .email(t("Alamat email tidak valid", "Invalid email address"))
-      .max(255, t("Email terlalu panjang", "Email is too long")),
-    subject: z
-      .string()
-      .trim()
-      .max(200, t("Subjek terlalu panjang", "Subject is too long"))
-      .optional()
-      .or(z.literal("")),
-    message: z
-      .string()
-      .trim()
-      .min(10, t("Pesan minimal 10 karakter", "Message must be at least 10 characters"))
-      .max(2000, t("Pesan terlalu panjang", "Message is too long")),
-  });
-
 export type FieldErrors = Partial<Record<keyof ContactFormValues, string>>;
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Single source of truth for contact-form rules. Used by both the UI layer and
+ * the submission layer (`submitContactMessage`) so invalid payloads cannot be sent.
+ */
 export const validateContact = (
   values: ContactFormValues,
   t: Translate
 ): { ok: true } | { ok: false; fieldErrors: FieldErrors } => {
-  const result = buildContactSchema(t).safeParse(values);
-  if (result.success) return { ok: true };
-
   const fieldErrors: FieldErrors = {};
-  for (const issue of result.error.errors) {
-    const key = issue.path[0] as keyof ContactFormValues | undefined;
-    if (key && !fieldErrors[key]) fieldErrors[key] = issue.message;
+  const name = values.name.trim();
+  const email = values.email.trim();
+  const subject = (values.subject ?? "").trim();
+  const message = values.message.trim();
+
+  if (name.length < 2) {
+    fieldErrors.name = t("Nama minimal 2 karakter", "Name must be at least 2 characters");
+  } else if (name.length > 100) {
+    fieldErrors.name = t("Nama terlalu panjang", "Name is too long");
   }
-  return { ok: false, fieldErrors };
+
+  if (!EMAIL_PATTERN.test(email)) {
+    fieldErrors.email = t("Alamat email tidak valid", "Invalid email address");
+  } else if (email.length > 255) {
+    fieldErrors.email = t("Email terlalu panjang", "Email is too long");
+  }
+
+  if (subject.length > 200) {
+    fieldErrors.subject = t("Subjek terlalu panjang", "Subject is too long");
+  }
+
+  if (message.length < 10) {
+    fieldErrors.message = t("Pesan minimal 10 karakter", "Message must be at least 10 characters");
+  } else if (message.length > 2000) {
+    fieldErrors.message = t("Pesan terlalu panjang", "Message is too long");
+  }
+
+  return Object.keys(fieldErrors).length === 0 ? { ok: true } : { ok: false, fieldErrors };
 };
 
 export type SubmitResult =
