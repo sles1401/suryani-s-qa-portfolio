@@ -310,12 +310,70 @@ const ApiConsole = () => {
                 </div>
               )}
 
-              <p className="mt-6 text-xs text-muted-foreground">
-                {t(
-                  "Skenario yang tercakup: happy path, 400 JSON tidak valid, 401 tanpa Authorization, 422 body kosong, dan 204 pada DELETE.",
-                  "Covered scenarios: happy path, 400 invalid JSON, 401 missing Authorization, 422 empty body, and 204 on DELETE."
-                )}
-              </p>
+              <div className="mt-6 rounded-xl border border-border/60 bg-muted/20 p-4">
+                <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t(
+                    "Skenario yang tercakup (klik untuk langsung mengisi & uji):",
+                    "Covered scenarios (click to autofill & run):"
+                  )}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    {
+                      label: t("Happy Path (201)", "Happy Path (201)"),
+                      path: "/api/v1/users",
+                      method: "POST" as HttpMethod,
+                      headers: DEFAULT_HEADERS,
+                      body: JSON.stringify(ENDPOINTS[0].sampleBody, null, 2),
+                    },
+                    {
+                      label: t("400 JSON tidak valid", "400 Invalid JSON"),
+                      path: "/api/v1/users",
+                      method: "POST" as HttpMethod,
+                      headers: DEFAULT_HEADERS,
+                      body: "{invalid-json",
+                    },
+                    {
+                      label: t("401 Tanpa Authorization", "401 Missing Auth"),
+                      path: "/api/v1/users",
+                      method: "POST" as HttpMethod,
+                      headers: "{}",
+                      body: JSON.stringify(ENDPOINTS[0].sampleBody, null, 2),
+                    },
+                    {
+                      label: t("422 Body kosong", "422 Empty Body"),
+                      path: "/api/v1/users",
+                      method: "POST" as HttpMethod,
+                      headers: DEFAULT_HEADERS,
+                      body: "",
+                    },
+                    {
+                      label: t("204 DELETE", "204 DELETE"),
+                      path: "/api/v1/users/42",
+                      method: "DELETE" as HttpMethod,
+                      headers: DEFAULT_HEADERS,
+                      body: "",
+                    },
+                  ].map((sc) => (
+                    <Button
+                      key={sc.label}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-auto py-1.5 text-xs"
+                      onClick={() => {
+                        setEndpointPath(sc.path);
+                        setMethod(sc.method);
+                        setHeaders(sc.headers);
+                        setBody(sc.body);
+                        setResponse(runSimulatedRequest(sc.method, sc.path, sc.headers, sc.body));
+                      }}
+                    >
+                      {sc.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
